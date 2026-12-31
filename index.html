@@ -1,0 +1,5675 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission Verdauungslabor</title>
+
+<style>
+:root {
+  --bg:#101e35;
+  --panel:#ffffff;
+  --primary:#2563eb;
+  --accent:#16a34a;
+  --text:#172033;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+main {
+  max-width:850px;
+  margin:20px auto;
+  padding:16px;
+}
+
+.card {
+  background:var(--panel);
+  padding:25px;
+  border-radius:18px;
+  box-shadow:0 8px 30px #0003;
+}
+
+h1 { color:#174c88; }
+
+button {
+  background:var(--primary);
+  color:white;
+  border:0;
+  border-radius:9px;
+  padding:13px 18px;
+  margin:6px 4px;
+  font-size:16px;
+  cursor:pointer;
+}
+
+button:hover { filter:brightness(.92); }
+button:focus-visible,input:focus-visible {
+  outline:3px solid #f59e0b;
+  outline-offset:3px;
+}
+
+button:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.secondary { background:#475569; }
+.success { background:#15803d; }
+
+.option {
+  display:block;
+  border:2px solid #dbe3ef;
+  border-radius:10px;
+  padding:13px;
+  margin:9px 0;
+  cursor:pointer;
+}
+
+.option:has(input:checked) {
+  border-color:#2563eb;
+  background:#eff6ff;
+}
+
+.option input { margin-right:12px; }
+
+.progress {
+  height:17px;
+  background:#e2e8f0;
+  border-radius:12px;
+  overflow:hidden;
+  margin:18px 0;
+}
+
+#progressFill {
+  height:100%;
+  width:0;
+  background:#16a34a;
+  transition:width .3s;
+}
+
+.room {
+  border-radius:14px;
+  padding:22px;
+  color:white;
+  margin:15px 0;
+  background:linear-gradient(135deg,#174c88,#10233f);
+}
+
+.room-0 { background:linear-gradient(135deg,#166534,#365314); }
+.room-1 { background:linear-gradient(135deg,#9a3412,#7f1d1d); }
+.room-2 { background:linear-gradient(135deg,#7e22ce,#4338ca); }
+.room-3 { background:linear-gradient(135deg,#0369a1,#0f766e); }
+.room-4 { background:linear-gradient(135deg,#92400e,#166534); }
+
+.small { color:#64748b;font-size:14px; }
+
+.timer {
+  font-size:22px;
+  font-weight:bold;
+  color:#b45309;
+}
+
+.hint {
+  background:#fff7ed;
+  border-left:4px solid #f59e0b;
+  padding:13px;
+  margin-top:12px;
+}
+
+.multiple-answer-notice {
+  margin:8px 0;
+  padding:8px 12px;
+  border-left:3px solid #c99a4d;
+  border-radius:6px;
+  background:#fffaf0;
+  color:#59351e;
+  font-size:14px;
+}
+
+.feedback {
+  padding:15px;
+  border-radius:10px;
+  background:#f1f5f9;
+  margin:15px 0;
+}
+
+.stat {
+  margin:16px 0;
+}
+
+.statbar {
+  height:14px;
+  background:#e2e8f0;
+  border-radius:8px;
+  overflow:hidden;
+}
+
+.statfill {
+  height:100%;
+  background:#16a34a;
+}
+
+.badge {
+  display:inline-block;
+  background:#fef3c7;
+  padding:10px;
+  border-radius:10px;
+  margin:5px;
+  font-weight:bold;
+}
+
+.achievement-panel {
+  margin:18px 0;
+  padding:15px;
+  border:2px solid #c99a4d;
+  border-radius:14px;
+  background:linear-gradient(135deg,#fff7df,#ead2a3);
+  color:#59351e;
+  text-align:left;
+}
+
+.achievement-panel h3 {
+  margin:0 0 10px;
+  color:#70472b;
+}
+
+.achievement-item {
+  margin:8px 0;
+  padding:10px;
+  border:1px solid #c99a4d;
+  border-radius:10px;
+  background:#fffaf0;
+}
+
+.achievement-item strong {
+  color:#70472b;
+}
+
+.learning-report {
+  margin:16px 0;
+  padding:clamp(16px,3vw,28px);
+  border:1px solid #8a6743;
+  border-radius:18px;
+  background:#172235;
+  color:#f8fafc;
+  text-align:left;
+}
+
+.learning-report h2,
+.learning-report h3 {
+  color:#f2d18a;
+}
+
+.learning-report h2 {
+  margin-top:0;
+}
+
+.learning-summary,
+.learning-room-grid,
+.learning-advice-grid {
+  display:grid;
+  gap:14px;
+}
+
+.learning-summary {
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  margin:20px 0;
+}
+
+.learning-metric,
+.learning-room-card,
+.learning-advice-card {
+  min-width:0;
+  padding:16px;
+  border:1px solid #6c563d;
+  border-radius:14px;
+  background:#223047;
+}
+
+.learning-metric-label {
+  display:block;
+  color:#e7c98d;
+  font-size:14px;
+}
+
+.learning-metric-value {
+  display:block;
+  margin-top:5px;
+  color:#fff;
+  font-size:26px;
+  font-weight:800;
+  overflow-wrap:anywhere;
+}
+
+.learning-room-grid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));
+  margin:14px 0 24px;
+}
+
+.learning-room-card h4 {
+  margin:0 0 10px;
+  color:#f2d18a;
+  font-size:19px;
+}
+
+.learning-room-card p {
+  margin:7px 0;
+}
+
+.learning-progress {
+  height:12px;
+  margin:10px 0;
+  overflow:hidden;
+  border-radius:99px;
+  background:#39475b;
+}
+
+.learning-progress span {
+  display:block;
+  height:100%;
+  border-radius:inherit;
+  background:#c99a4d;
+}
+
+.learning-room-status {
+  color:#f2d18a;
+  font-weight:700;
+}
+
+.learning-advice-grid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
+  margin:14px 0 20px;
+}
+
+.learning-advice-card h4 {
+  margin-top:0;
+  color:#f2d18a;
+}
+
+.learning-advice-card li {
+  margin:0 0 12px;
+  line-height:1.5;
+}
+
+.learning-advice-card li span {
+  color:#e7c98d;
+}
+
+.learning-data-note {
+  padding:12px 14px;
+  border-left:4px solid #c99a4d;
+  border-radius:6px;
+  background:#263449;
+  color:#e2e8f0;
+  line-height:1.5;
+}
+
+@media(max-width:620px) {
+  .learning-report {
+    padding:16px;
+  }
+
+  .learning-summary,
+  .learning-room-grid,
+  .learning-advice-grid {
+    grid-template-columns:1fr;
+  }
+}
+
+#answerText {
+  width:100%;
+  padding:13px;
+  font-size:17px;
+  border:2px solid #cbd5e1;
+  border-radius:9px;
+}
+
+@media(max-width:600px) {
+  main { margin:0;padding:8px; }
+  .card { padding:17px;border-radius:0; }
+  button { width:100%;margin:5px 0; }
+}
+
+@media print {
+  body { background:white; }
+  button,.progress { display:none!important; }
+  .card { box-shadow:none; }
+}
+</style>
+<style id="raumgrafiken-style">
+.room {
+    position: relative;
+    overflow: hidden;
+    min-height: 230px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    text-shadow: 0 2px 5px #000;
+    animation: raumEinblenden .5s ease-out;
+}
+
+.room::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,.05),
+        rgba(0,0,0,.82)
+    );
+}
+
+.room > * {
+    position: relative;
+    z-index: 1;
+}
+
+.room-0 { background-image: url("images/raum1.png"); }
+.room-1 { background-image: url("images/raum2.png"); }
+.room-2 { background-image: url("images/raum3.png"); }
+.room-3 { background-image: url("images/raum4.png"); }
+.room-4 { background-image: url("images/raum5.png"); }
+
+@keyframes raumEinblenden {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media(max-width:600px) {
+    .room {
+        min-height: 190px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .room {
+        animation: none;
+    }
+}
+</style>
+<style id="vollbild-design">
+
+body {
+    min-height: 100vh;
+    background-color: #10233f;
+    background-image:
+        linear-gradient(
+            rgba(8,18,35,.48),
+            rgba(8,18,35,.68)
+        ),
+        url("images/raum1.png");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    transition: background-color .4s;
+}
+
+main {
+    max-width: 900px;
+    margin: 35px auto;
+    padding: 15px;
+}
+
+.card {
+    background: rgba(255,255,255,.93);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,.65);
+    box-shadow: 0 15px 50px rgba(0,0,0,.35);
+}
+
+.room {
+    min-height: auto !important;
+    background-image: none !important;
+    background: rgba(10,30,55,.88) !important;
+    padding: 18px 22px;
+    border-radius: 12px;
+}
+
+.room::before {
+    display: none;
+}
+
+.option {
+    background: rgba(255,255,255,.85);
+}
+
+@media(max-width:600px) {
+    body {
+        background-attachment: scroll;
+    }
+
+    main {
+        margin: 8px auto;
+    }
+
+    .card {
+        background: rgba(255,255,255,.96);
+    }
+}
+
+</style>
+<style id="escape-update-v3">
+
+:root {
+    --raumfarbe: #166534;
+}
+
+/* Transparente Quizkarte */
+
+.card {
+    background: rgba(255, 251, 242, .88) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+
+    border: 1px solid rgba(255,255,255,.35);
+
+    box-shadow:
+        0 12px 35px rgba(0,0,0,.22);
+
+    transition:
+        background-color .4s,
+        border-color .4s;
+}
+
+/* Farben der einzelnen Räume */
+
+body.raum-0 { --raumfarbe:#166534; }
+body.raum-1 { --raumfarbe:#9a3412; }
+body.raum-2 { --raumfarbe:#6d28d9; }
+body.raum-3 { --raumfarbe:#0369a1; }
+body.raum-4 { --raumfarbe:#a16207; }
+
+.card h1 {
+    color: var(--raumfarbe);
+}
+
+/* Antwortfelder */
+
+.option {
+    background:rgba(255,255,255,.78);
+    border:1px solid rgba(100,116,139,.30);
+    box-shadow:none;
+    transition:background .2s,border-color .2s;
+}
+
+.option:hover {
+    background:rgba(255,255,255,.96);
+    border-color:var(--raumfarbe);
+}
+
+.option:has(input:checked) {
+    border:2px solid var(--raumfarbe);
+    background:rgba(255,255,255,.98);
+}
+
+/* Dauerhafte Statusanzeige */
+
+#spielstatus {
+    position:sticky;
+    top:0;
+    z-index:100;
+
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    gap:8px;
+
+    background:rgba(15,23,42,.95);
+    color:white;
+
+    padding:12px 16px;
+    border-radius:12px;
+
+    margin-bottom:16px;
+
+    box-shadow:0 4px 14px #0003;
+}
+
+.statuswert {
+    font-weight:bold;
+    color:#fde68a;
+}
+
+/* Raumabschluss */
+
+.tuer-szene {
+    min-height:390px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:25px;
+    border-radius:18px;
+    color:white;
+    text-align:center;
+    background:rgba(8,18,35,.92);
+    animation:szeneEinblenden .5s ease-out;
+}
+
+.tuer {
+    position:relative;
+    width:min(260px,75vw);
+    height:300px;
+    margin:20px auto;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:110px 110px 12px 12px;
+    border:9px solid #a77b43;
+
+    box-shadow:
+        inset 0 0 35px #0008,
+        0 12px 30px #0008;
+
+    background:
+        repeating-linear-gradient(
+            90deg,
+            #59351e 0px,
+            #59351e 36px,
+            #70472b 39px,
+            #70472b 43px
+        );
+
+    transition:transform .7s ease;
+}
+
+.tuer.offen {
+    transform:perspective(700px) rotateY(-32deg);
+}
+
+/* Unterschiedliche Türarten */
+
+.tuer-0 {
+    border-color:#c99a4d;
+}
+
+.tuer-1 {
+    background:
+        radial-gradient(
+            ellipse at center,
+            #8f3946,
+            #4c1729
+        );
+    border:12px ridge #d66b76;
+    border-radius:48% 48% 30% 30%;
+}
+
+.tuer-2 {
+    background:
+        repeating-linear-gradient(
+            0deg,
+            #334155 0px,
+            #334155 28px,
+            #475569 30px
+        );
+    border:12px solid #94a3b8;
+    border-radius:35px;
+}
+
+.tuer-3 {
+    background:
+        linear-gradient(
+            135deg,
+            #082f49,
+            #0e7490,
+            #082f49
+        );
+    border:10px solid #22d3ee;
+    border-radius:25px;
+    box-shadow:
+        0 0 28px #22d3ee88,
+        inset 0 0 35px #0008;
+}
+
+.tuer-4 {
+    background:
+        linear-gradient(
+            135deg,
+            #854d0e,
+            #eab308,
+            #854d0e
+        );
+    border:12px solid #fde68a;
+    box-shadow:
+        0 0 35px #facc1588,
+        inset 0 0 35px #0006;
+}
+
+.tuer-symbol {
+    font-size:65px;
+}
+
+.tuer-ziffer {
+    font-size:70px;
+    font-weight:bold;
+    color:#fff7cc;
+    text-shadow:0 3px 10px #000;
+}
+
+@keyframes szeneEinblenden {
+    from {
+        opacity:0;
+        transform:translateY(15px);
+    }
+    to {
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+@media(max-width:600px) {
+    #spielstatus {
+        font-size:13px;
+    }
+
+    .tuer {
+        height:240px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .tuer-szene {
+        animation:none;
+    }
+
+    .tuer {
+        transition:none;
+    }
+}
+
+</style>
+<style id="tuer-update-v4">
+
+/* Neue bildfüllende Türszene */
+
+.tuer-szene {
+    min-height:500px;
+    position:relative;
+
+    background-size:cover;
+    background-position:center;
+
+    border-radius:18px;
+    overflow:hidden;
+
+    padding:35px 25px;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+
+    color:white;
+    text-align:center;
+}
+
+.tuer-szene::before {
+    content:"";
+    position:absolute;
+    inset:0;
+
+    background:linear-gradient(
+        to bottom,
+        rgba(0,0,0,.04) 0%,
+        rgba(0,0,0,.20) 40%,
+        rgba(0,0,0,.90) 100%
+    );
+}
+
+.tuer-szene > * {
+    position:relative;
+    z-index:1;
+}
+
+.tuer-szene .tuer {
+    display:none;
+}
+
+.tuer-szene h2 {
+    color:white;
+    text-shadow:0 2px 8px black;
+}
+
+.tuer-szene h3 {
+    font-size:30px;
+    color:#fde68a;
+}
+
+.tuer-szene button {
+    background:#15803d;
+    font-weight:bold;
+}
+
+.tuer-szene.locked button {
+    background:#b45309;
+}
+
+.tuer-szene.locked {
+    box-shadow:inset 0 0 50px #7f1d1d88;
+}
+
+.tuer-szene.success {
+    animation:doorReveal .8s ease-out;
+}
+
+@keyframes doorReveal {
+    from {
+        opacity:.5;
+        filter:brightness(.5);
+    }
+
+    to {
+        opacity:1;
+        filter:brightness(1);
+    }
+}
+
+@media(max-width:600px) {
+    .tuer-szene {
+        min-height:420px;
+        padding:20px;
+    }
+}
+
+</style>
+<style id="escape-finale-v5">
+
+/* Neue Startseite */
+
+.start-hero {
+    text-align:center;
+    padding:24px 10px;
+}
+
+.start-hero h2 {
+    font-size:clamp(25px,4vw,40px);
+    color:#174c88;
+    margin-bottom:12px;
+}
+
+.start-hero p {
+    font-size:18px;
+    color:#475569;
+}
+
+.start-tueren {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px;
+    margin:25px 0;
+}
+
+.start-tuer {
+    overflow:hidden;
+    border-radius:14px;
+    background:rgba(255,255,255,.85);
+    border:1px solid #cbd5e1;
+    box-shadow:0 4px 12px #0002;
+    transition:transform .2s;
+}
+
+.start-tuer:hover {
+    transform:translateY(-4px);
+}
+
+.start-tuer img {
+    display:block;
+    width:100%;
+    aspect-ratio:4/3;
+    object-fit:cover;
+}
+
+.start-tuer-info {
+    padding:12px 8px;
+    text-align:center;
+}
+
+.start-tuer-info strong {
+    display:block;
+    color:#174c88;
+}
+
+.start-tuer-info span {
+    font-size:13px;
+    color:#475569;
+}
+
+.missionsbox {
+    background:rgba(239,246,255,.9);
+    border-left:5px solid #2563eb;
+    border-radius:12px;
+    padding:20px;
+    margin:25px 0;
+}
+
+.start-button {
+    display:block;
+    margin:25px auto;
+    padding:17px 35px;
+    font-size:20px;
+    background:#15803d;
+}
+
+/* Geheimcode-Finale */
+
+.finale {
+    text-align:center;
+    padding:25px;
+    border-radius:18px;
+    background:rgba(15,23,42,.94);
+    color:white;
+}
+
+.finale h2 {
+    color:#fde68a;
+    font-size:32px;
+}
+
+.finale-bild {
+    width:100%;
+    max-height:320px;
+    object-fit:cover;
+    border-radius:14px;
+    margin:15px 0;
+}
+
+.code-input {
+    display:block;
+    width:min(280px,100%);
+    margin:25px auto;
+    padding:16px;
+    border:3px solid #facc15;
+    border-radius:12px;
+    background:white;
+    color:#172033;
+    font-size:32px;
+    text-align:center;
+    letter-spacing:10px;
+}
+
+.code-feedback {
+    min-height:45px;
+    font-weight:bold;
+    margin:15px 0;
+}
+
+.finale-erfolg {
+    background:linear-gradient(
+        135deg,
+        #14532d,
+        #166534,
+        #0f766e
+    );
+    color:white;
+    padding:30px;
+    border-radius:18px;
+    text-align:center;
+}
+
+.finale-erfolg h2 {
+    color:#fde68a;
+}
+
+@media(max-width:600px) {
+    .start-tueren {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .start-hero {
+        padding:10px;
+    }
+
+    .finale {
+        padding:18px;
+    }
+}
+
+</style>
+<style id="tablet-tueren-v8">
+
+/* Fünf Türen auch auf Tablets nebeneinander */
+
+@media (min-width:601px) {
+
+    .escape-tueren {
+        display:grid !important;
+
+        grid-template-columns:
+            repeat(5,minmax(0,1fr)) !important;
+
+        gap:clamp(5px,1vw,16px) !important;
+
+        width:100% !important;
+        max-width:1500px !important;
+
+        margin:12px auto 20px !important;
+    }
+
+    .escape-tuer {
+        width:100%;
+
+        aspect-ratio:3/4 !important;
+
+        min-width:0;
+
+        border-radius:10px;
+    }
+
+    .escape-tuer img {
+        width:100%;
+        height:100%;
+        object-fit:cover;
+    }
+
+    .escape-tuer-text {
+        padding:10px 3px;
+    }
+
+    .escape-tuer-text strong {
+        font-size:clamp(11px,1.4vw,18px);
+    }
+
+    .escape-tuer-text span {
+        font-size:clamp(9px,1.1vw,14px);
+        overflow-wrap:anywhere;
+    }
+}
+
+/* Tablet im Hochformat */
+
+@media (min-width:601px) and (max-width:900px) {
+
+    .escape-halle {
+        padding:15px 10px;
+        justify-content:center;
+    }
+
+    .escape-tueren {
+        gap:7px !important;
+    }
+
+    .escape-tuer {
+        aspect-ratio:2/3 !important;
+    }
+
+    .escape-untertitel {
+        margin-bottom:12px;
+    }
+
+    .escape-mission {
+        padding:12px 18px;
+        font-size:14px;
+    }
+}
+
+/* Tablet im Querformat */
+
+@media (min-width:901px) and (max-height:750px) {
+
+    .escape-halle {
+        padding:10px 20px;
+    }
+
+    .escape-tueren {
+        max-width:1100px !important;
+    }
+
+    .escape-tuer {
+        aspect-ratio:4/5 !important;
+    }
+
+    .escape-halle h1 {
+        font-size:30px;
+    }
+
+    .escape-untertitel {
+        margin-bottom:8px;
+    }
+}
+
+</style>
+<style id="tablet-tueren-v8">
+
+/* Fünf Türen auch auf Tablets nebeneinander */
+
+@media (min-width:601px) {
+
+    .escape-tueren {
+        display:grid !important;
+
+        grid-template-columns:
+            repeat(5,minmax(0,1fr)) !important;
+
+        gap:clamp(5px,1vw,16px) !important;
+
+        width:100% !important;
+        max-width:1500px !important;
+
+        margin:12px auto 20px !important;
+    }
+
+    .escape-tuer {
+        width:100%;
+
+        aspect-ratio:3/4 !important;
+
+        min-width:0;
+
+        border-radius:10px;
+    }
+
+    .escape-tuer img {
+        width:100%;
+        height:100%;
+        object-fit:cover;
+    }
+
+    .escape-tuer-text {
+        padding:10px 3px;
+    }
+
+    .escape-tuer-text strong {
+        font-size:clamp(11px,1.4vw,18px);
+    }
+
+    .escape-tuer-text span {
+        font-size:clamp(9px,1.1vw,14px);
+        overflow-wrap:anywhere;
+    }
+}
+
+/* Tablet im Hochformat */
+
+@media (min-width:601px) and (max-width:900px) {
+
+    .escape-halle {
+        padding:15px 10px;
+        justify-content:center;
+    }
+
+    .escape-tueren {
+        gap:7px !important;
+    }
+
+    .escape-tuer {
+        aspect-ratio:2/3 !important;
+    }
+
+    .escape-untertitel {
+        margin-bottom:12px;
+    }
+
+    .escape-mission {
+        padding:12px 18px;
+        font-size:14px;
+    }
+}
+
+/* Tablet im Querformat */
+
+@media (min-width:901px) and (max-height:750px) {
+
+    .escape-halle {
+        padding:10px 20px;
+    }
+
+    .escape-tueren {
+        max-width:1100px !important;
+    }
+
+    .escape-tuer {
+        aspect-ratio:4/5 !important;
+    }
+
+    .escape-halle h1 {
+        font-size:30px;
+    }
+
+    .escape-untertitel {
+        margin-bottom:8px;
+    }
+}
+
+</style>
+<style id="laborhalle-v9">
+
+/* Gesamte Startseite */
+
+body.escape-start {
+    margin:0 !important;
+    min-height:100vh;
+    background:#071521 !important;
+}
+
+/* Quizkarte auf Startseite entfernen */
+
+body.escape-start main {
+    max-width:none !important;
+    width:100% !important;
+    margin:0 !important;
+    padding:0 !important;
+}
+
+body.escape-start .card {
+    background:transparent !important;
+    border:none !important;
+    box-shadow:none !important;
+    backdrop-filter:none !important;
+    -webkit-backdrop-filter:none !important;
+    padding:0 !important;
+}
+
+body.escape-start .card > h1,
+body.escape-start .progress,
+body.escape-start #spielstatus {
+    display:none !important;
+}
+
+/* Vollbild-Laborhalle */
+
+.laborhalle {
+    min-height:100vh;
+    min-height:100dvh;
+
+    width:100%;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+
+    padding:clamp(12px,2vw,28px);
+
+    color:white;
+    text-align:center;
+
+    background:
+        linear-gradient(
+            rgba(5,15,30,.12),
+            rgba(5,15,30,.28)
+        ),
+        url("images/laborhalle.png");
+
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+}
+
+/* Titel */
+
+.labor-titel {
+    margin:0;
+
+    font-size:clamp(26px,3.4vw,48px);
+    color:white;
+
+    text-shadow:
+        0 3px 12px black,
+        0 0 25px #000;
+}
+
+body.escape-start .card .labor-titel {
+    color:#f2d18a;
+}
+
+body.escape-start .card > button.secondary {
+    display:none !important;
+}
+
+.labor-untertitel {
+    margin:8px 0 15px;
+
+    font-size:clamp(14px,1.5vw,20px);
+    color:#f1f5f9;
+
+    text-shadow:0 2px 8px black;
+}
+
+/* Freie Bildfläche mit allen fünf Türen */
+
+.labor-bildbereich {
+    width:100%;
+    flex:1 1 auto;
+    min-height:180px;
+}
+
+/* Missionstext */
+
+.labor-mission {
+    max-width:760px;
+
+    padding:12px 22px;
+
+    background:rgba(5,15,30,.78);
+
+    border:1px solid rgba(255,255,255,.25);
+    border-radius:12px;
+
+    font-size:clamp(13px,1.2vw,17px);
+    line-height:1.5;
+
+    backdrop-filter:blur(5px);
+}
+
+.labor-mission p {
+    margin:5px 0;
+}
+
+/* Startbutton */
+
+.labor-startbutton {
+    margin:14px 0 5px;
+
+    padding:15px 40px;
+
+    background:#15803d;
+
+    color:white;
+
+    border:2px solid #86efac;
+    border-radius:12px;
+
+    font-size:clamp(17px,1.8vw,23px);
+    font-weight:bold;
+
+    box-shadow:0 6px 20px #0008;
+
+    cursor:pointer;
+}
+
+.labor-startbutton:hover {
+    background:#166534;
+}
+
+/* Tablets im Querformat */
+
+@media(max-width:1200px) and (orientation:landscape) {
+
+    .laborhalle {
+        padding:10px 18px;
+    }
+
+    .labor-titel {
+        font-size:clamp(24px,3vw,36px);
+    }
+
+    .labor-untertitel {
+        margin:5px 0;
+    }
+
+    .labor-mission {
+        padding:9px 15px;
+    }
+
+    .labor-startbutton {
+        padding:11px 30px;
+        margin:8px 0;
+    }
+}
+
+/* Tablets im Hochformat */
+
+@media(orientation:portrait) {
+
+    .laborhalle {
+        background-size:100% auto;
+        background-position:center top;
+        background-color:#071521;
+    }
+
+    .labor-bildbereich {
+        min-height:180px;
+    }
+}
+
+/* Smartphones */
+
+@media(max-width:600px) {
+
+    .laborhalle {
+        justify-content:flex-start;
+        padding:15px 10px;
+
+        background-size:100% auto;
+        background-position:center top;
+    }
+
+    .labor-titel {
+        font-size:25px;
+    }
+
+    .labor-untertitel {
+        font-size:13px;
+    }
+
+    .labor-bildbereich {
+        min-height:220px;
+    }
+
+    .labor-mission {
+        padding:12px;
+        font-size:13px;
+    }
+
+    .labor-startbutton {
+        width:100%;
+        max-width:350px;
+    }
+}
+
+</style>
+<style id="raumeinstieg-v11">
+
+/* Vollbildansicht nur beim Raumeinstieg */
+
+body.room-entry {
+    background:#071521;
+}
+
+body.room-entry main {
+    width:100%;
+    max-width:none !important;
+    margin:0 !important;
+    padding:0 !important;
+}
+
+body.room-entry .card {
+    background:transparent !important;
+    border:none !important;
+    box-shadow:none !important;
+    backdrop-filter:none !important;
+    -webkit-backdrop-filter:none !important;
+    padding:0 !important;
+}
+
+body.room-entry .card > h1,
+body.room-entry .progress,
+body.room-entry #spielstatus {
+    display:none !important;
+}
+
+/* Türszene */
+
+.room-entry-scene {
+    position:relative;
+
+    width:100%;
+    min-height:100vh;
+    min-height:100dvh;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-end;
+
+    padding:clamp(20px,4vw,55px);
+
+    color:white;
+    text-align:center;
+
+    background-color:#071521;
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+
+    animation:entryFade .6s ease-out;
+}
+
+.room-entry-scene::before {
+    content:"";
+
+    position:absolute;
+    inset:0;
+
+    background:linear-gradient(
+        to bottom,
+        rgba(0,0,0,.04) 0%,
+        rgba(0,0,0,.12) 45%,
+        rgba(0,0,0,.85) 100%
+    );
+}
+
+.room-entry-content {
+    position:relative;
+    z-index:2;
+
+    max-width:750px;
+    width:100%;
+
+    text-shadow:0 3px 10px #000;
+}
+
+.room-entry-content h2 {
+    color:white;
+
+    font-size:clamp(30px,4vw,52px);
+
+    margin:0 0 12px;
+}
+
+.room-entry-content p {
+    font-size:clamp(16px,1.6vw,21px);
+    margin:10px 0;
+}
+
+/* Button */
+
+.room-entry-button {
+    display:block;
+
+    margin:25px auto 5px;
+
+    padding:16px 42px;
+
+    background:#15803d;
+
+    border:2px solid #86efac;
+    border-radius:12px;
+
+    font-size:clamp(18px,2vw,24px);
+    font-weight:bold;
+
+    color:white;
+
+    box-shadow:0 8px 25px #0008;
+
+    cursor:pointer;
+}
+
+.room-entry-button:hover {
+    background:#166534;
+    transform:translateY(-2px);
+}
+
+@keyframes entryFade {
+    from {
+        opacity:0;
+        filter:brightness(.5);
+    }
+
+    to {
+        opacity:1;
+        filter:brightness(1);
+    }
+}
+
+/* Tablet und Smartphone */
+
+@media(max-width:900px) {
+
+    .room-entry-scene {
+        padding:20px;
+    }
+
+    .room-entry-content h2 {
+        font-size:clamp(26px,4vw,40px);
+    }
+}
+
+@media(max-width:600px) {
+
+    .room-entry-scene {
+        background-size:contain;
+        background-position:center 35%;
+    }
+
+    .room-entry-button {
+        width:100%;
+        max-width:350px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .room-entry-scene {
+        animation:none;
+    }
+}
+
+</style>
+
+
+<style id="escape-layout-v14">
+
+/* Gesamte Tueransicht */
+
+body.room-entry .room-entry-scene {
+    position:relative !important;
+    display:block !important;
+    width:100% !important;
+    min-height:100dvh !important;
+    padding:0 !important;
+    overflow:hidden !important;
+}
+
+body.room-entry .card > button.secondary {
+    position:fixed !important;
+    top:12px !important;
+    left:12px !important;
+    z-index:10 !important;
+    width:auto !important;
+    margin:0 !important;
+}
+
+/* Inhaltsebene */
+
+body.room-entry .room-entry-content {
+    position:absolute !important;
+    inset:0 !important;
+    display:block !important;
+    width:100% !important;
+    max-width:none !important;
+    height:100% !important;
+    min-height:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+}
+
+/* Elegante Raumueberschrift */
+
+body.room-entry .room-entry-content h2 {
+    position:absolute !important;
+
+    top:16px !important;
+    left:50% !important;
+
+    right:auto !important;
+    bottom:auto !important;
+    width:max-content !important;
+    transform:translateX(-50%) !important;
+
+    margin:0 !important;
+    padding:12px 22px !important;
+
+    max-width:calc(100% - 24px) !important;
+
+    font-family:Georgia,"Times New Roman",serif !important;
+    font-size:clamp(23px,2.6vw,36px) !important;
+    font-weight:600 !important;
+    line-height:1.25 !important;
+
+    color:#f3d69a !important;
+
+    background:linear-gradient(
+        135deg,
+        rgba(35,22,14,.94),
+        rgba(70,43,23,.88)
+    ) !important;
+
+    border:1px solid #a77b42 !important;
+    border-radius:8px !important;
+
+    box-shadow:0 5px 20px rgba(0,0,0,.45) !important;
+
+    text-shadow:1px 2px 3px #211407 !important;
+}
+
+/* Raumnummer */
+
+body.room-entry .room-entry-content p:first-of-type {
+    position:absolute !important;
+
+    top:clamp(90px,12vh,125px) !important;
+    left:50% !important;
+
+    right:auto !important;
+    bottom:auto !important;
+    width:max-content !important;
+    max-width:calc(100% - 24px) !important;
+    transform:translateX(-50%) !important;
+
+    margin:0 !important;
+    padding:5px 12px !important;
+
+    font-family:Georgia,serif !important;
+    font-size:clamp(15px,1.4vw,19px) !important;
+    text-align:center !important;
+
+    color:#f1dfb8 !important;
+    background:rgba(35,22,14,.78) !important;
+
+    border-radius:5px !important;
+}
+
+/* Beide Hinweistexte ausblenden */
+
+body.room-entry .room-entry-content p:nth-of-type(2),
+body.room-entry .room-entry-content p:nth-of-type(3) {
+    display:none !important;
+}
+
+/* Neuer Tuerbutton */
+
+body.room-entry .room-entry-content button {
+    position:absolute !important;
+
+    left:50% !important;
+    right:auto !important;
+
+    bottom:clamp(25px,5vh,55px) !important;
+
+    transform:translateX(-50%) !important;
+
+    width:auto !important;
+    min-width:220px !important;
+    max-width:calc(100% - 30px) !important;
+
+    margin:0 !important;
+    padding:15px 35px !important;
+
+    font-family:Georgia,"Times New Roman",serif !important;
+    font-size:clamp(21px,2vw,28px) !important;
+    font-weight:600 !important;
+
+    color:#fff0c8 !important;
+
+    background:linear-gradient(
+        180deg,
+        #a97535,
+        #70421c
+    ) !important;
+
+    border:2px solid #d6ad65 !important;
+    border-radius:10px !important;
+
+    box-shadow:
+        0 6px 20px rgba(0,0,0,.5),
+        inset 0 1px 3px rgba(255,230,170,.35) !important;
+
+    text-shadow:1px 2px 3px #39200c !important;
+
+    cursor:pointer !important;
+
+    transition:
+        background .2s,
+        box-shadow .2s !important;
+}
+
+/* Leuchteffekt */
+
+body.room-entry .room-entry-content button:hover {
+    background:linear-gradient(
+        180deg,
+        #c3914b,
+        #89521f
+    ) !important;
+
+    box-shadow:
+        0 0 22px rgba(230,175,78,.5),
+        0 6px 20px rgba(0,0,0,.5) !important;
+}
+
+/* Tablet */
+
+@media(max-width:900px) {
+
+    body.room-entry .room-entry-content h2 {
+        font-size:clamp(22px,3.5vw,30px) !important;
+        max-width:calc(100% - 24px) !important;
+    }
+}
+
+/* Smartphone */
+
+@media(max-width:600px) {
+
+    body.room-entry .room-entry-content h2 {
+        top:72px !important;
+        left:50% !important;
+        right:auto !important;
+        padding:10px 14px !important;
+        font-size:23px !important;
+        max-width:calc(100% - 20px) !important;
+        text-align:center !important;
+    }
+
+    body.room-entry .room-entry-content p:first-of-type {
+        top:clamp(155px,19vh,170px) !important;
+        left:50% !important;
+        right:auto !important;
+        max-width:calc(100% - 20px) !important;
+        text-align:center !important;
+    }
+
+    body.room-entry .room-entry-scene {
+        background-size:cover !important;
+        background-position:center center !important;
+    }
+
+    body.room-entry .room-entry-content button {
+        bottom:20px !important;
+        font-size:21px !important;
+        padding:13px 25px !important;
+    }
+}
+
+</style>
+<style id="quiz-design-v23">
+/* QUIZ-DESIGN-V21 */
+
+body.raum-2,
+body.raum-3,
+body.raum-4 {
+    background-size:cover,auto 110% !important;
+    background-position:center center,center bottom !important;
+}
+
+.card:has(#answers),
+.card:has(.feedback) {
+    width:min(100%,650px);
+    max-width:650px !important;
+    margin-left:auto;
+    margin-right:auto;
+    padding:clamp(16px,2.5vw,25px) !important;
+    border:1px solid rgba(222,181,104,.68) !important;
+    border-radius:20px !important;
+    background:rgba(48,29,17,.76) !important;
+    box-shadow:
+        0 18px 48px rgba(0,0,0,.52),
+        0 0 0 1px rgba(222,181,104,.12);
+    color:#fff5df;
+    transition:none;
+}
+
+.card:has(#answers) > h1 {
+    color:#f2d18a !important;
+}
+
+.card:has(#answers) #game > .room {
+    display:flex;
+    flex-direction:row;
+    flex-wrap:wrap;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:6px 16px;
+    min-height:0 !important;
+    margin:0 0 16px;
+    padding:0 0 12px !important;
+    overflow:visible;
+    border:0 !important;
+    border-bottom:1px solid rgba(222,181,104,.48) !important;
+    border-radius:0;
+    background:transparent !important;
+    background-image:none !important;
+    box-shadow:none !important;
+    color:#f2d18a;
+    text-shadow:none;
+    animation:none;
+}
+
+.card:has(#answers) #game > .room strong {
+    color:#f6dfa9;
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:clamp(18px,2.1vw,22px);
+    letter-spacing:.02em;
+}
+
+.card:has(#answers) #game > .room p:first-of-type {
+    margin:0 0 0 auto;
+    color:#ead3a5;
+    font-size:15px;
+    font-weight:700;
+}
+
+.card:has(#answers) #game > .room p:nth-of-type(2) {
+    display:none;
+}
+
+.card:has(#answers) #game > .small {
+    margin:8px 0 14px;
+    color:#e4d4b8;
+    font-size:14px;
+}
+
+.card:has(#answers) #game > h2 {
+    margin:14px 0;
+    color:#fff7e8;
+    font-size:clamp(21px,2.7vw,30px);
+    line-height:1.35;
+    overflow-wrap:anywhere;
+}
+
+.card:has(#answers) #timerDisplay {
+    color:#f2d18a;
+}
+
+.card:has(#answers) #answers {
+    display:grid;
+    gap:10px;
+}
+
+.card:has(#answers) #answers .option,
+.card:has(#answers) #sequenceList .option {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-height:56px;
+    margin:0;
+    padding:14px 16px;
+    border:1px solid rgba(222,181,104,.48) !important;
+    border-radius:12px;
+    background:rgba(57,35,22,.80) !important;
+    box-shadow:inset 0 1px rgba(255,244,218,.05);
+    color:#fff5df;
+    line-height:1.45;
+    overflow-wrap:anywhere;
+    transition:background-color .15s,border-color .15s,box-shadow .15s;
+}
+
+.card:has(#answers) #answers .option:hover,
+.card:has(#answers) #sequenceList .option:hover {
+    border-color:rgba(242,209,138,.88) !important;
+    background:rgba(83,54,30,.92) !important;
+}
+
+.card:has(#answers) #answers .option:focus-within,
+.card:has(#answers) #sequenceList .option:focus-within {
+    outline:2px solid #f2d18a;
+    outline-offset:2px;
+}
+
+.card:has(#answers) #answers .option:has(input:checked) {
+    border:2px solid #f2d18a !important;
+    background:rgba(117,79,35,.92) !important;
+    box-shadow:0 0 0 2px rgba(242,209,138,.18);
+    color:#fff;
+}
+
+.card:has(#answers) #answers .option input {
+    flex:0 0 auto;
+    width:20px;
+    height:20px;
+    margin:0;
+    accent-color:#e4b85e;
+}
+
+.card:has(#answers) #sequenceList {
+    display:grid;
+    gap:8px;
+}
+
+.card:has(#answers) #sequenceList .option > span {
+    flex:1 1 auto;
+}
+
+.card:has(#answers) #sequenceList .option button {
+    flex:0 0 auto;
+    width:auto;
+    min-width:46px;
+    min-height:46px;
+    margin:2px;
+    padding:9px 12px;
+    border:1px solid rgba(242,209,138,.65);
+    background:#684522;
+    color:#fff3d3;
+}
+
+.card:has(#answers) #answerText {
+    width:100%;
+    min-height:54px;
+    padding:14px 16px;
+    border:1px solid rgba(222,181,104,.68);
+    border-radius:12px;
+    background:rgba(57,35,22,.86);
+    color:#fff5df;
+    font-size:17px;
+}
+
+.card:has(#answers) #answerText::placeholder {
+    color:#d5c2a1;
+}
+
+.card:has(#answers) #submitButton,
+.card:has(#answers) #hintButton {
+    min-height:50px;
+    border:1px solid rgba(242,209,138,.78);
+    border-radius:11px;
+    font-weight:700;
+}
+
+.card:has(#answers) #submitButton {
+    background:linear-gradient(135deg,#d9ae5e,#a97831);
+    color:#2d1b0e;
+}
+
+.card:has(#answers) #hintButton {
+    background:#684522;
+    color:#fff1cf;
+}
+
+.card:has(#answers) #submitButton:hover,
+.card:has(#answers) #hintButton:hover,
+.card:has(#answers) #sequenceList .option button:hover {
+    filter:brightness(1.12);
+}
+
+.card:has(#answers) #hintBox .hint {
+    border:1px solid rgba(242,209,138,.45);
+    border-left:4px solid #e4b85e;
+    border-radius:9px;
+    background:rgba(73,48,26,.94);
+    color:#fff1cf;
+    line-height:1.5;
+}
+
+.card:has(.feedback) #game .feedback {
+    border:1px solid rgba(222,181,104,.48);
+    background:rgba(57,35,22,.80);
+    color:#fff5df;
+}
+
+.card:has(.feedback) #game .feedback h3 {
+    color:#f2d18a;
+}
+
+@media(max-width:700px) {
+    .card:has(#answers),
+    .card:has(.feedback) {
+        width:100%;
+        max-width:650px !important;
+        padding:16px !important;
+    }
+
+    .card:has(#answers) #game > .room {
+        align-items:flex-start;
+    }
+
+    .card:has(#answers) #game > .room p:first-of-type {
+        margin-left:auto;
+        text-align:right;
+    }
+}
+
+@media(max-width:600px) {
+    .card:has(#answers) #sequenceList .option {
+        flex-wrap:wrap;
+    }
+
+    .card:has(#answers) #sequenceList .option button {
+        width:auto;
+    }
+}
+
+/* QUIZ-DESIGN-V22 */
+
+.card:has(#answers) > h1,
+.card:has(.feedback) > h1 {
+    display:none !important;
+}
+
+.card:has(#answers) > button.secondary,
+.card:has(.feedback) > button.secondary {
+    display:block;
+    width:auto;
+    min-height:44px;
+    margin:0 0 4px !important;
+    padding:6px 11px;
+    border:1px solid rgba(242,209,138,.55);
+    border-radius:8px;
+    background:#684522;
+    color:#fff1cf;
+    font-size:13px;
+    line-height:1.2;
+}
+
+.card:has(#answers) > #spielstatus,
+.card:has(.feedback) > #spielstatus {
+    position:relative;
+    top:auto;
+    z-index:auto;
+    align-items:center;
+    gap:4px 12px;
+    margin:0 0 8px;
+    padding:7px 10px;
+    border:1px solid rgba(222,181,104,.3);
+    border-radius:8px;
+    background:rgba(57,35,22,.58);
+    box-shadow:none;
+    color:#f5e7cc;
+    font-size:13px;
+    line-height:1.25;
+}
+
+.card:has(#answers) > .progress,
+.card:has(.feedback) > .progress {
+    height:5px;
+    margin:4px 0 11px;
+    border:1px solid rgba(222,181,104,.3);
+    background:rgba(222,181,104,.16);
+}
+
+.card:has(#answers) > .progress #progressFill,
+.card:has(.feedback) > .progress #progressFill {
+    background:linear-gradient(90deg,#d9ae5e,#f2d18a);
+}
+
+.card:has(#answers) #game > .room {
+    margin-bottom:12px;
+    padding-bottom:9px !important;
+}
+
+.card:has(#answers) #game > .small {
+    margin:6px 0 10px;
+}
+
+.card:has(#answers) #game > h2 {
+    margin:11px 0;
+}
+
+.card:has(#answers) #submitButton,
+.card:has(#answers) #hintButton {
+    min-height:44px;
+    margin:5px 3px;
+    padding:10px 14px;
+}
+
+/* QUIZ-DESIGN-V23 */
+
+/* FEEDBACK-DESIGN-V24 */
+.card:has(.feedback) #game .feedback {
+    display:grid;
+    gap:12px;
+    margin:8px 0 12px;
+    padding:clamp(16px,2.4vw,24px);
+    border:1px solid rgba(222,181,104,.48);
+    border-left:4px solid rgba(222,181,104,.72);
+    border-radius:14px;
+    background:rgba(57,35,22,.80);
+    color:#fff5df;
+    box-shadow:inset 0 1px rgba(255,244,218,.05);
+}
+
+.card:has(.feedback) #game .feedback--correct {
+    border-left-color:#79bd82;
+    background:linear-gradient(120deg,rgba(36,83,47,.42),rgba(57,35,22,.88));
+}
+
+.card:has(.feedback) #game .feedback--incorrect {
+    border-left-color:#d97869;
+    background:linear-gradient(120deg,rgba(105,42,37,.40),rgba(57,35,22,.88));
+}
+
+.card:has(.feedback) #game .feedback-result {
+    margin:0;
+    color:#f2d18a;
+    font-size:clamp(21px,3vw,26px);
+    line-height:1.3;
+}
+
+.card:has(.feedback) #game .feedback--correct .feedback-result {
+    color:#a9dfa9;
+}
+
+.card:has(.feedback) #game .feedback--incorrect .feedback-result {
+    color:#f1a095;
+}
+
+.card:has(.feedback) #game .feedback-points {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin:0;
+    color:#ead3a5;
+    font-size:16px;
+}
+
+.card:has(.feedback) #game .feedback-points strong {
+    color:#f2d18a;
+    font-size:19px;
+}
+
+.card:has(.feedback) #game .feedback-explanation {
+    padding:13px 15px;
+    border:1px solid rgba(222,181,104,.34);
+    border-radius:10px;
+    background:rgba(31,20,13,.48);
+}
+
+.card:has(.feedback) #game .feedback-explanation h3 {
+    margin:0 0 6px;
+    color:#f2d18a;
+    font-size:16px;
+}
+
+.card:has(.feedback) #game .feedback-explanation p {
+    margin:0;
+    color:#fff5df;
+    font-size:16px;
+    line-height:1.6;
+    overflow-wrap:anywhere;
+}
+
+.card:has(.feedback) #game > .feedback-next {
+    display:block;
+    width:100%;
+    min-height:48px;
+    margin:0;
+    padding:11px 16px;
+    border:1px solid rgba(242,209,138,.78);
+    border-radius:11px;
+    background:linear-gradient(135deg,#d9ae5e,#a97831);
+    color:#2d1b0e;
+    font-weight:700;
+}
+
+.card:has(.feedback) #game > .feedback-next:hover {
+    filter:brightness(1.12);
+}
+
+@media(max-width:600px) {
+    .card:has(.feedback) #game .feedback {
+        gap:10px;
+        margin:6px 0 10px;
+        padding:15px;
+    }
+
+    .card:has(.feedback) #game .feedback-explanation {
+        padding:12px;
+    }
+}
+
+/* FEEDBACK-DESIGN-V25 */
+.card:has(.feedback) #game .feedback-points {
+    justify-content:flex-start;
+    align-items:baseline;
+    gap:8px;
+}
+
+.card:has(.feedback) #game .feedback-points strong {
+    font-size:clamp(28px,4vw,32px);
+    line-height:1;
+}
+
+.card:has(.feedback) #game .feedback-points--gain strong {
+    color:#a9dfa9;
+}
+
+.card:has(.feedback) #game .feedback-points--loss strong {
+    color:#f1a095;
+}
+
+.card:has(.feedback) #game .feedback-question {
+    padding:9px 12px;
+    border-left:3px solid rgba(222,181,104,.62);
+    border-radius:8px;
+    background:rgba(31,20,13,.32);
+}
+
+.card:has(.feedback) #game .feedback-question h3 {
+    margin:0 0 4px;
+    color:#ead3a5;
+    font-size:13px;
+    line-height:1.3;
+}
+
+.card:has(.feedback) #game .feedback-question p {
+    margin:0;
+    color:#fff5df;
+    font-size:18px;
+    font-weight:700;
+    line-height:1.4;
+    overflow-wrap:anywhere;
+}
+
+/* FEEDBACK-DESIGN-V26 */
+.card:has(.feedback) #game .feedback {
+    grid-template-columns:minmax(0,1fr) auto;
+    column-gap:16px;
+    row-gap:12px;
+}
+
+.card:has(.feedback) #game .feedback-result {
+    grid-column:1;
+    grid-row:1;
+    align-self:center;
+    min-width:0;
+}
+
+.card:has(.feedback) #game .feedback-points {
+    grid-column:2;
+    grid-row:1;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    justify-content:center;
+    gap:2px;
+    margin:0;
+    line-height:1;
+    text-align:right;
+}
+
+.card:has(.feedback) #game .feedback-points strong {
+    font-size:48px;
+    line-height:1;
+}
+
+.card:has(.feedback) #game .feedback-points span {
+    color:#ead3a5;
+    font-size:13px;
+    line-height:1.2;
+}
+
+.card:has(.feedback) #game .feedback-question {
+    grid-column:1 / -1;
+    grid-row:2;
+}
+
+.card:has(.feedback) #game .feedback-question p {
+    font-size:16px;
+}
+
+.card:has(.feedback) #game .feedback-explanation {
+    grid-column:1 / -1;
+    grid-row:3;
+}
+
+.card:has(.feedback) #game .feedback-explanation p {
+    font-size:20px;
+}
+
+main:has(#answers),
+main:has(.feedback) {
+    margin:0 auto;
+    padding-top:50px;
+}
+
+@media(orientation:landscape) {
+    main:has(#answers),
+    main:has(.feedback) {
+        padding-top:23px;
+    }
+
+    .card:has(#answers),
+    .card:has(.feedback) {
+        padding:16px !important;
+    }
+
+    .card:has(#answers) #sequenceList {
+        gap:4px;
+    }
+
+    .card:has(#answers) #sequenceList .option {
+        min-height:44px;
+        padding:7px 12px;
+    }
+
+    .card:has(#answers) #sequenceList .option button {
+        min-width:44px;
+        min-height:44px;
+        margin:0;
+        padding:8px 10px;
+    }
+}
+</style>
+<style id="start-v27">
+/* START-V27 */
+.labor-actions {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    margin:14px 0 5px;
+}
+
+.labor-actions .labor-startbutton,
+.labor-actions .labor-resume-button {
+    min-height:52px;
+    margin:0;
+    padding:13px 24px;
+    border:1px solid rgba(242,209,138,.82);
+    border-radius:12px;
+    box-shadow:0 6px 20px #0008;
+    font-size:clamp(16px,1.7vw,21px);
+    font-weight:700;
+}
+
+.labor-actions .labor-startbutton {
+    background:linear-gradient(135deg,#d9ae5e,#a97831);
+    color:#2d1b0e;
+}
+
+.labor-actions .labor-resume-button {
+    background:#684522;
+    color:#fff1cf;
+}
+
+.labor-actions .labor-startbutton:hover,
+.labor-actions .labor-resume-button:hover {
+    filter:brightness(1.12);
+}
+
+.labor-save-warning {
+    max-width:760px;
+    margin:12px 0 0;
+    padding:10px 14px;
+    border:1px solid rgba(217,120,105,.65);
+    border-radius:9px;
+    background:rgba(57,25,20,.88);
+    color:#ffe2dc;
+}
+
+@media(max-width:600px) {
+    .labor-actions {
+        width:min(100%,350px);
+        flex-direction:column;
+    }
+
+    .labor-actions button {
+        width:100%;
+        max-width:350px;
+    }
+}
+</style>
+<style id="room-v28">
+/* RAUMABSCHLUSS-V28 */
+body.room-result {
+    min-height:100vh;
+    min-height:100dvh;
+    background-color:#071521 !important;
+    background-size:cover !important;
+    background-position:center !important;
+    background-repeat:no-repeat !important;
+    background-attachment:fixed;
+    overflow-x:hidden;
+    overflow-y:auto;
+}
+
+body.room-result main {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    max-width:none !important;
+    min-height:100vh;
+    min-height:100dvh;
+    margin:0 !important;
+    padding:16px;
+}
+
+body.room-result .card {
+    width:min(100%,650px);
+    max-width:650px;
+    margin:0 auto;
+    padding:clamp(16px,2.5vw,25px);
+    border:1px solid rgba(222,181,104,.68);
+    border-radius:18px;
+    background:rgba(48,29,17,.76) !important;
+    box-shadow:0 18px 48px rgba(0,0,0,.52),0 0 0 1px rgba(222,181,104,.12);
+    color:#fff5df;
+}
+
+body.room-result .card > h1 {
+    display:none !important;
+}
+
+body.room-result .card > button.secondary {
+    width:auto;
+    min-height:44px;
+    margin:0 0 4px;
+    padding:6px 11px;
+    border:1px solid rgba(242,209,138,.55);
+    border-radius:8px;
+    background:#684522;
+    color:#fff1cf;
+    font-size:13px;
+    line-height:1.2;
+}
+
+body.room-result .card > #spielstatus {
+    position:relative;
+    top:auto;
+    z-index:auto;
+    display:flex !important;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:4px 12px;
+    margin:0 0 8px;
+    padding:7px 10px;
+    border:1px solid rgba(222,181,104,.3);
+    border-radius:8px;
+    background:rgba(57,35,22,.58);
+    box-shadow:none;
+    color:#f5e7cc;
+    font-size:13px;
+    line-height:1.25;
+}
+
+body.room-result .card > .progress {
+    height:5px;
+    margin:4px 0 12px;
+    border:1px solid rgba(222,181,104,.3);
+    background:rgba(222,181,104,.16);
+}
+
+body.room-result .card > .progress #progressFill {
+    background:linear-gradient(90deg,#d9ae5e,#f2d18a);
+}
+
+body.room-result .tuer-szene.room-result-content {
+    width:100%;
+    min-height:0;
+    margin:0;
+    padding:0;
+    overflow:visible;
+    border:0;
+    border-radius:0;
+    background:transparent !important;
+    background-image:none !important;
+    box-shadow:none !important;
+    justify-content:center;
+    animation:none !important;
+}
+
+body.room-result .tuer-szene.room-result-content::before {
+    display:none;
+}
+
+body.room-result .tuer-szene.room-result-content h2 {
+    margin:0 0 7px;
+    font-size:clamp(22px,3vw,29px);
+    line-height:1.25;
+}
+
+body.room-result .tuer-szene.room-result-content > p {
+    margin:5px 0;
+    color:#f5e7cc;
+    font-size:16px;
+    line-height:1.4;
+}
+
+body.room-result .tuer-szene.room-result-content.locked h3 {
+    margin:8px 0;
+    color:#f2d18a;
+    font-size:clamp(34px,5vw,44px);
+    line-height:1.1;
+}
+
+body.room-result .room-result-percent {
+    margin:4px 0 8px !important;
+    color:#f2d18a !important;
+    font-size:clamp(30px,4vw,36px) !important;
+    font-weight:700;
+    line-height:1.1 !important;
+    text-shadow:0 2px 8px rgba(0,0,0,.55);
+}
+
+body.room-result .tuer-szene.room-result-content button {
+    width:100%;
+    max-width:440px;
+    min-height:50px;
+    margin:12px auto 0;
+    padding:12px 18px;
+    border:1px solid rgba(242,209,138,.82);
+    border-radius:11px;
+    background:linear-gradient(135deg,#d9ae5e,#a97831);
+    color:#2d1b0e;
+    font-size:17px;
+    font-weight:700;
+}
+
+body.room-result .tuer-szene.room-result-content button:hover {
+    filter:brightness(1.12);
+}
+
+body.room-result .card.room-result-card {
+    animation:szeneEinblenden .5s ease-out;
+}
+
+body.room-result .card.room-result-success {
+    animation:doorReveal .8s ease-out;
+}
+
+@media(max-height:650px) {
+    body.room-result main {
+        align-items:flex-start;
+        padding-top:12px;
+        padding-bottom:12px;
+    }
+}
+
+@media(max-width:600px) {
+    body.room-result main {
+        padding:10px;
+    }
+
+    body.room-result .card {
+        padding:16px;
+        border-radius:15px;
+    }
+
+    body.room-result .tuer-szene.room-result-content button {
+        max-width:none;
+    }
+}
+</style>
+<style id="room-v29">
+/* RAUMABSCHLUSS-V29 */
+body.room-result .room-result-code {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    min-width:190px;
+    margin:3px auto 6px;
+    padding:8px 24px 9px;
+    border:1px solid rgba(255,235,174,.92);
+    border-radius:12px;
+    background:linear-gradient(135deg,#e2bd70,#b47b32);
+    box-shadow:0 6px 18px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.3);
+    color:#2d1b0e;
+}
+
+body.room-result .room-result-code-label {
+    font-size:14px;
+    font-weight:700;
+    line-height:1.2;
+}
+
+body.room-result .room-result-code-value {
+    font-size:52px;
+    font-weight:800;
+    line-height:1;
+    text-shadow:0 1px rgba(255,255,255,.25);
+}
+
+body.room-result .tuer-szene.success.room-result-content > p {
+    margin:3px 0;
+}
+
+body.room-result .room-result-note {
+    font-size:14px !important;
+    line-height:1.3 !important;
+}
+</style>
+<style id="badge-animation-v30">
+/* ABZEICHEN-ANIMATION-V30 */
+body.badge-animation-active {
+    overflow:hidden;
+}
+
+.badge-reward-overlay {
+    position:fixed;
+    inset:0;
+    z-index:10000;
+    width:100vw;
+    height:100vh;
+    height:100dvh;
+    box-sizing:border-box;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow-y:auto;
+    padding:18px;
+    background:rgba(8,7,5,.78);
+    color:#fff5df;
+    text-align:center;
+}
+
+.badge-reward-content {
+    width:min(100%,460px);
+    padding:clamp(22px,5vw,36px);
+    border:1px solid rgba(242,209,138,.82);
+    border-radius:20px;
+    background:rgba(48,29,17,.96);
+    box-shadow:0 20px 60px rgba(0,0,0,.62),0 0 30px rgba(217,174,94,.16);
+}
+
+.badge-reward-medal {
+    display:grid;
+    place-items:center;
+    position:relative;
+    width:clamp(104px,25vw,136px);
+    aspect-ratio:1;
+    margin:0 auto 18px;
+    border:4px solid #ffe6a3;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 28%,#fff2bf,#e0af45 58%,#9a681f);
+    box-shadow:inset 0 2px 8px rgba(255,255,255,.55),0 8px 26px rgba(0,0,0,.45);
+    animation:badgeMedalFly 1s cubic-bezier(.2,.8,.25,1) both,
+              badgeMedalGlow 1.2s ease-in-out 1s 1 both;
+}
+
+.badge-reward-medal span {
+    font-size:clamp(58px,15vw,86px);
+    line-height:1;
+    filter:drop-shadow(0 3px 4px rgba(75,43,9,.5));
+}
+
+.badge-reward-heading {
+    margin:0 0 10px;
+    color:#f2d18a;
+    font-size:clamp(22px,5vw,28px);
+    line-height:1.25;
+}
+
+.badge-reward-name {
+    margin:0;
+    color:#fff1cf;
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:clamp(23px,5vw,30px);
+    font-weight:700;
+    line-height:1.3;
+    overflow-wrap:anywhere;
+}
+
+.badge-reward-skip {
+    min-height:46px;
+    margin:24px 0 0;
+    padding:10px 18px;
+    border:1px solid rgba(242,209,138,.76);
+    border-radius:10px;
+    background:linear-gradient(135deg,#d9ae5e,#a97831);
+    color:#2d1b0e;
+    font-size:16px;
+    font-weight:700;
+}
+
+.badge-reward-skip:hover {
+    filter:brightness(1.1);
+}
+
+@keyframes badgeMedalFly {
+    from {
+        opacity:0;
+        transform:translateY(-65vh) scale(.25) rotate(-16deg);
+    }
+    70% {
+        opacity:1;
+        transform:translateY(8px) scale(1.1) rotate(3deg);
+    }
+    to {
+        opacity:1;
+        transform:translateY(0) scale(1) rotate(0);
+    }
+}
+
+@keyframes badgeMedalGlow {
+    0%,100% {
+        box-shadow:inset 0 2px 8px rgba(255,255,255,.55),0 8px 26px rgba(0,0,0,.45);
+    }
+    50% {
+        box-shadow:inset 0 2px 12px rgba(255,255,255,.8),0 0 42px rgba(255,218,122,.78);
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .badge-reward-medal {
+        animation:none;
+    }
+}
+</style>
+<style id="badge-design-v31">
+/* ABZEICHEN-DESIGN-V31 */
+.achievement-panel h3 {
+    color:#4A2B16;
+}
+
+.achievement-panel .achievement-item,
+.achievement-panel .achievement-item strong,
+.achievement-panel .achievement-item div {
+    color:#4A2B16;
+}
+
+.badge-reward-content {
+    box-sizing:border-box;
+}
+</style>
+<style id="finale-design-v32">
+body:has(.finale),
+body:has(.finale-erfolg) {
+    min-height:100vh;
+    min-height:100dvh;
+    background-color:#101e35 !important;
+    background-image:
+        linear-gradient(rgba(7,12,24,.34),rgba(7,12,24,.52)),
+        url("images/tuer5.png") !important;
+    background-size:cover !important;
+    background-position:center center !important;
+    background-repeat:no-repeat !important;
+    background-attachment:fixed !important;
+}
+
+body:has(.finale) main,
+body:has(.finale-erfolg) main {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    min-height:100vh;
+    min-height:100dvh;
+    max-width:none;
+    margin:0;
+    padding:16px;
+}
+
+body:has(.finale) .card,
+body:has(.finale-erfolg) .card {
+    position:relative;
+    width:min(100%,560px);
+    max-width:560px;
+    margin:auto;
+    padding:clamp(20px,3vw,30px);
+    border:1px solid rgba(242,209,138,.72);
+    border-radius:20px;
+    background:rgba(48,29,17,.76) !important;
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+    color:#fff5df;
+    box-shadow:0 20px 50px rgba(0,0,0,.5),
+        inset 0 1px rgba(255,244,218,.08);
+}
+
+body:has(.finale) .card > h1,
+body:has(.finale) .card > .progress,
+body:has(.finale) .card > #spielstatus,
+body:has(.finale-erfolg) .card > h1,
+body:has(.finale-erfolg) .card > .progress,
+body:has(.finale-erfolg) .card > #spielstatus {
+    display:none !important;
+}
+
+body:has(.finale) .card > button.secondary,
+body:has(.finale-erfolg) .card > button.secondary {
+    position:fixed !important;
+    top:12px !important;
+    left:12px !important;
+    z-index:1001;
+    min-height:44px;
+    margin:0 !important;
+    padding:8px 12px;
+    border:1px solid rgba(242,209,138,.72);
+    border-radius:9px;
+    background:rgba(48,29,17,.92);
+    color:#fff1cf;
+}
+
+body:has(.finale) .finale {
+    padding:0;
+    border-radius:0;
+    background:transparent;
+    color:#fff5df;
+}
+
+body:has(.finale) .finale h2,
+body:has(.finale-erfolg) .finale-erfolg h2 {
+    margin:0 0 14px;
+    color:#f2d18a;
+    font-size:clamp(25px,3.2vw,34px);
+    line-height:1.2;
+}
+
+body:has(.finale) .finale p,
+body:has(.finale-erfolg) .finale-erfolg p {
+    margin:9px 0;
+    color:#fff1cf;
+    font-size:clamp(16px,1.8vw,18px);
+    line-height:1.45;
+}
+
+body:has(.finale) .finale form {
+    margin-top:14px;
+}
+
+body:has(.finale) .finale label {
+    display:block;
+    color:#f5e7cc;
+    font-size:16px;
+    line-height:1.35;
+}
+
+body:has(.finale) .code-input {
+    min-height:62px;
+    margin:11px auto 8px;
+    padding:10px 12px;
+    border:2px solid #e4b85e;
+    background:#fff8e9;
+    color:#2d1b0e;
+    font-size:clamp(26px,4vw,32px);
+    letter-spacing:clamp(6px,1vw,10px);
+}
+
+body:has(.finale) .code-feedback {
+    min-height:26px;
+    margin:6px 0 10px;
+    color:#ffc4ae;
+    font-size:15px;
+}
+
+body:has(.finale) .finale form button,
+body:has(.finale-erfolg) #auswertungAnzeigen {
+    display:block;
+    width:min(100%,340px);
+    min-height:50px;
+    margin:8px auto 0;
+    padding:11px 16px;
+    border:1px solid rgba(255,235,174,.9);
+    border-radius:11px;
+    background:linear-gradient(135deg,#e2bd70,#b47b32);
+    color:#2d1b0e;
+    font-size:16px;
+    font-weight:700;
+    line-height:1.3;
+    box-shadow:0 6px 16px rgba(0,0,0,.3),
+        inset 0 1px rgba(255,255,255,.3);
+}
+
+body:has(.finale) .finale form button:hover,
+body:has(.finale-erfolg) #auswertungAnzeigen:hover {
+    filter:brightness(1.08);
+}
+
+body:has(.finale-erfolg) .finale-erfolg {
+    padding:0;
+    border-radius:0;
+    background:transparent;
+    color:#fff5df;
+    text-align:center;
+}
+
+body:has(.finale-erfolg) .finale-trophy {
+    display:inline-block;
+    margin-right:.08em;
+    font-size:clamp(34px,5vw,46px);
+    line-height:1;
+    vertical-align:-.08em;
+    animation:finaleTrophyArrive .8s cubic-bezier(.2,.8,.25,1) both;
+}
+
+body:has(.finale-erfolg) .finale-ernaehrungsdetektiv {
+    margin:16px 0 18px !important;
+    color:#f5e7cc !important;
+    font-weight:700;
+}
+
+@keyframes finaleTrophyArrive {
+    from {
+        opacity:0;
+        transform:translateY(8px) scale(.86);
+    }
+    70% {
+        opacity:1;
+        transform:translateY(-2px) scale(1.06);
+    }
+    to {
+        opacity:1;
+        transform:translateY(0) scale(1);
+    }
+}
+
+@media(max-height:650px) {
+    body:has(.finale) main,
+    body:has(.finale-erfolg) main {
+        padding:10px;
+    }
+
+    body:has(.finale) .card,
+    body:has(.finale-erfolg) .card {
+        padding:16px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    body:has(.finale-erfolg) .finale-trophy {
+        animation:none;
+    }
+}
+</style>
+</head>
+
+<body>
+<main>
+<div class="card">
+<h1>🧪 Mission Verdauungslabor</h1>
+<div class="progress">
+  <div id="progressFill"></div>
+</div>
+<div id="game" aria-live="polite"></div>
+</div>
+</main>
+
+<script>
+"use strict";
+
+const rooms = [
+  {name:"Nahrungskammer",topic:"Nährstoffe",icon:"🍎",code:"7"},
+  {name:"Verdauungstunnel",topic:"Verdauung",icon:"🫀",code:"2"},
+  {name:"Zuckerfalle",topic:"Zucker",icon:"🍬",code:"9"},
+  {name:"Energiezentrale",topic:"Energiebedarf",icon:"⚡",code:"5"},
+  {name:"Gesundheitsprüfung",topic:"Ernährungspyramide",icon:"🏆",code:"3"}
+];
+
+const questions = [];
+
+function add(room,type,question,answers,correct,hint,explanation,difficulty=2,timer=0) {
+  const values={1:[10,-5],2:[15,-8],3:[25,-12],4:[40,-20]};
+  questions.push({
+    id:questions.length+1,
+    room,
+    topic:rooms[room].topic,
+    type,
+    question,
+    answers,
+    correct,
+    hint,
+    explanation,
+    difficulty,
+    timer,
+    pointsCorrect:values[difficulty][0],
+    pointsWrong:values[difficulty][1]
+  });
+}
+
+// RAUM 1: NAEHRSTOFFE
+
+add(0,"single",
+"Welcher Nährstoff ist ein wichtiger Energielieferant?",
+["Kohlenhydrate","Vitamine","Mineralstoffe","Wasser"],0,
+"Denke an Brot und Nudeln.",
+"Kohlenhydrate liefern dem Körper Energie.",1,15);
+
+add(0,"single",
+"Welcher Nährstoff wird besonders für den Aufbau von Muskeln benötigt?",
+["Fett","Eiweiß","Vitamin C","Ballaststoffe"],1,
+"Dieser Nährstoff wird auch Protein genannt.",
+"Eiweiß wird zum Aufbau und zur Erneuerung von Körpergewebe benötigt.");
+
+add(0,"single",
+"Welcher Hauptnährstoff liefert pro Gramm die meiste Energie?",
+["Eiweiß","Kohlenhydrate","Fett","Ballaststoffe"],2,
+"Vergleiche die Energiedichte.",
+"Fett liefert pro Gramm mehr Energie als Kohlenhydrate und Eiweiß.");
+
+add(0,"single",
+"Warum sind Vitamine wichtig?",
+["Sie liefern besonders viel Energie.",
+"Sie unterstützen wichtige Körperfunktionen.",
+"Sie ersetzen Mineralstoffe.",
+"Sie werden nur beim Sport benötigt."],1,
+"Denke an die Gesundheit und verschiedene Abläufe im Körper.",
+"Vitamine sind an vielen wichtigen Körperfunktionen beteiligt.");
+
+add(0,"single",
+"Welche Kombination enthält besonders viel Eiweiß?",
+["Reis und Kartoffeln","Quark und Eier",
+"Äpfel und Birnen","Marmelade und Honig"],1,
+"Denke an typische eiweißreiche Lebensmittel.",
+"Quark und Eier enthalten viel Eiweiß.");
+
+add(0,"boolean",
+"Wasser liefert dem Körper Energie.",
+["Wahr","Falsch"],1,
+"Überlege, ob Wasser Kalorien enthält.",
+"Wasser liefert keine Energie, ist aber lebensnotwendig.",1,15);
+
+add(0,"multiple",
+"Welche Nährstoffe liefern dem Körper Energie?",
+["Kohlenhydrate","Fette","Eiweiße","Vitamine"],[0,1,2],
+"Es sind drei der vier Antworten richtig.",
+"Kohlenhydrate, Fette und Eiweiße liefern Energie.");
+
+add(0,"single",
+"Warum sind Ballaststoffe wichtig?",
+["Sie werden im Körper hauptsächlich zum Muskelaufbau verwendet.",
+"Sie unterstützen die Verdauung und fördern die Darmtätigkeit.",
+"Sie werden im Darm vollständig in Zucker umgewandelt.",
+"Sie sorgen dafür, dass der Körper mehr Vitamine aufnehmen kann."],1,
+"Denke an die Arbeit des Darms.",
+"Ballaststoffe unterstützen die Verdauung und können zur Sättigung beitragen.");
+
+add(0,"single",
+"Welches Lebensmittel ist besonders reich an Vitamin C?",
+["Paprika","Weißer Reis","Butter","Hartkäse"],0,
+"Denke an frisches Gemüse.",
+"Paprika ist eine gute Vitamin-C-Quelle.");
+
+add(0,"single",
+"Warum benötigt der Körper Eiweiß beim Wachsen?",
+["Zum Aufbau von Körpergewebe",
+"Zur Speicherung von Wasser",
+"Zur Herstellung von Ballaststoffen",
+"Zum Ersatz von Vitaminen"],0,
+"Denke an neue Körperzellen.",
+"Eiweiß ist ein wichtiger Baustoff des Körpers.");
+
+add(0,"single",
+"Welches Lebensmittel enthält Kohlenhydrate und Ballaststoffe?",
+["Pflanzenöl","Vollkornbrot","Butter","Mineralwasser"],1,
+"Denke an Getreideprodukte.",
+"Vollkornbrot enthält Stärke und Ballaststoffe.");
+
+add(0,"single",
+"Warum ist abwechslungsreiches Essen sinnvoll?",
+["Jedes Lebensmittel enthält alle Nährstoffe.",
+"Unterschiedliche Lebensmittel liefern unterschiedliche Nährstoffe.",
+"Der Körper braucht nur einen Nährstoff.",
+"Abwechslung ersetzt das Trinken."],1,
+"Vergleiche verschiedene Lebensmittelgruppen.",
+"Eine abwechslungsreiche Ernährung hilft, den Körper mit unterschiedlichen Nährstoffen zu versorgen.");
+
+// RAUM 2: VERDAUUNG
+
+add(1,"single","Wo beginnt die Verdauung?",
+["Mund","Magen","Dünndarm","Dickdarm"],0,
+"Denke an das Kauen.",
+"Die Verdauung beginnt bereits im Mund.",1,15);
+
+add(1,"single","Welche Aufgabe haben die Zähne?",
+["Nahrung aufnehmen","Nahrung zerkleinern",
+"Nährstoffe ins Blut aufnehmen","Wasser entziehen"],1,
+"Denke an feste Nahrung.",
+"Die Zähne zerkleinern die Nahrung.");
+
+add(1,"boolean","Speichel unterstützt die Verdauung.",
+["Wahr","Falsch"],0,
+"Speichel ist mehr als nur Wasser.",
+"Speichel enthält Stoffe, die bereits mit der Verdauung von Stärke beginnen.",1);
+
+add(1,"single","Welches Organ folgt auf den Mund?",
+["Magen","Speiseröhre","Dünndarm","Dickdarm"],1,
+"Es verbindet Mund und Magen.",
+"Die Speiseröhre transportiert die Nahrung zum Magen.");
+
+add(1,"single","Welches Organ produziert Magensaft?",
+["Leber","Dünndarm","Magen","Dickdarm"],2,
+"Denke an den Ort, an dem die Nahrung durchmischt wird.",
+"Magensaft wird im Magen gebildet.");
+
+add(1,"single","Wo wird Nahrung vorübergehend gespeichert?",
+["Speiseröhre","Magen","Dickdarm","Mund"],1,
+"Denke an die Station nach der Speiseröhre.",
+"Der Magen kann Nahrung vorübergehend speichern.");
+
+add(1,"single","Wo werden die meisten Nährstoffe aufgenommen?",
+["Magen","Dickdarm","Dünndarm","Speiseröhre"],2,
+"Denke an den langen Darmabschnitt.",
+"Im Dünndarm werden die meisten Nährstoffe aufgenommen.");
+
+add(1,"single","Welche wichtige Aufgabe hat der Dickdarm?",
+["Nährstoffe hauptsächlich ins Blut aufnehmen.",
+"Dem Darminhalt Wasser entziehen.",
+"Die Nahrung mithilfe von Magensäure zersetzen.",
+"Verdauungsenzyme zur Fettverdauung herstellen."],1,
+"Vergleiche den Darminhalt im Dünndarm mit dem Stuhl, der den Körper verlässt. Was hat sich verändert?",
+"Der Dickdarm entzieht dem Darminhalt Wasser.");
+
+add(1,"single","Welches Organ liegt zwischen Magen und Dickdarm?",
+["Speiseröhre","Leber","Dünndarm","Mund"],2,
+"Denke an den Weg der Nahrung.",
+"Zwischen Magen und Dickdarm liegt der Dünndarm.");
+
+add(1,"boolean","Der Dünndarm ist mehrere Meter lang.",
+["Wahr","Falsch"],0,
+"Sein Name beschreibt nicht seine Länge.",
+"Der Dünndarm eines Erwachsenen ist mehrere Meter lang.");
+
+add(1,"boolean","Die Nahrung gelangt direkt vom Mund in den Magen.",
+["Wahr","Falsch"],1,
+"Denke an das Verbindungsorgan.",
+"Zwischen Mund und Magen liegt die Speiseröhre.");
+
+add(1,"sequence",
+"Bringe die Verdauungsorgane in die richtige Reihenfolge.",
+["Mund","Speiseröhre","Magen","Dünndarm","Dickdarm"],
+["Mund","Speiseröhre","Magen","Dünndarm","Dickdarm"],
+"Beginne dort, wo die Nahrung aufgenommen wird.",
+"Der Weg lautet: Mund, Speiseröhre, Magen, Dünndarm, Dickdarm.",3);
+
+// RAUM 3: ZUCKER
+
+add(2,"boolean","Dextrose ist eine Bezeichnung für Traubenzucker.",
+["Wahr","Falsch"],0,
+"Denke an Zutatenlisten.",
+"Dextrose ist ein anderer Name für Glukose beziehungsweise Traubenzucker.");
+
+add(2,"single","Wie viele Zuckerwürfel entsprechen ungefähr 30 g Zucker?",
+["6","10","15","20"],1,
+"Ein Zuckerwürfel wiegt ungefähr 3 g.",
+"30 geteilt durch 3 ergibt 10.",2,15);
+
+add(2,"boolean","Häufiger Zuckerkonsum kann Karies fördern.",
+["Wahr","Falsch"],0,
+"Denke an die Zähne.",
+"Häufiger Zuckerkonsum begünstigt Karies.");
+
+add(2,"single",
+"Welches Getränk enthält häufig viel zugesetzten Zucker?",
+["Mineralwasser","Ungesüßter Kräutertee",
+"Gesüßter Eistee","Wasser mit Zitronenscheiben"],2,
+"Denke an fertig gesüßte Getränke.",
+"Gesüßter Eistee kann viel zugesetzten Zucker enthalten.",2,15);
+
+add(2,"boolean","Zucker steckt ausschließlich in Süßigkeiten.",
+["Wahr","Falsch"],1,
+"Denke auch an Getränke und Fertigprodukte.",
+"Zucker kommt auch in vielen anderen Lebensmitteln vor.");
+
+add(2,"boolean","Fruchtjoghurt kann zugesetzten Zucker enthalten.",
+["Wahr","Falsch"],0,
+"Denke an die Zutatenliste.",
+"Viele Fruchtjoghurts enthalten zugesetzten Zucker.");
+
+add(2,"multiple","Welche Begriffe bezeichnen Zuckerarten?",
+["Dextrose","Glukose","Fruktose","Ballaststoffe"],[0,1,2],
+"Drei Antworten gehören zu Zuckerarten.",
+"Dextrose, Glukose und Fruktose bezeichnen Zuckerarten.");
+
+add(2,"text","Auf Zutatenlisten von Lebensmitteln steht Zucker oft unter verschiedenen Bezeichnungen. Nenne eine Zuckerart, die dort stehen könnte.",
+[],
+["glukose","dextrose","traubenzucker","fruktose","fruchtzucker","saccharose"],
+"Denke an die Namen von Zuckerarten, die beispielsweise in Trauben oder Früchten vorkommen.",
+"Zucker kann auf Zutatenlisten unter verschiedenen Namen stehen. Glukose (Traubenzucker), Fruktose (Fruchtzucker) und Saccharose (Haushaltszucker) sind Beispiele für Zuckerarten.");
+
+add(2,"boolean","Dauerhaft hoher Zuckerkonsum kann Übergewicht begünstigen.",
+["Wahr","Falsch"],0,
+"Denke an die gesamte Energieaufnahme.",
+"Eine dauerhaft zu hohe Energieaufnahme kann Übergewicht begünstigen.");
+
+add(2,"single","Wo findest du den Zuckergehalt pro 100 g?",
+["Zutatenbild","Nährwerttabelle","Firmenlogo","Mindesthaltbarkeitsdatum"],1,
+"Suche nach Angaben zu Kohlenhydraten und Zucker.",
+"Die Nährwerttabelle enthält Angaben zum Zuckergehalt.");
+
+add(2,"boolean","Ketchup kann zugesetzten Zucker enthalten.",
+["Wahr","Falsch"],0,
+"Nicht nur süß schmeckende Lebensmittel können Zucker enthalten.",
+"Auch Ketchup kann zugesetzten Zucker enthalten.");
+
+add(2,"multiple",
+"Welche gesundheitlichen Folgen kann ein dauerhaft hoher Zuckerkonsum begünstigen?",
+["Das Risiko für Karies kann steigen.",
+"Eine dauerhaft zu hohe Energieaufnahme kann Übergewicht begünstigen.",
+"Häufiger Konsum zuckerhaltiger Getränke kann das Risiko für Typ-2-Diabetes erhöhen.",
+"Der Körper kann überschüssigen Zucker vollständig ausscheiden, sodass keine gesundheitlichen Folgen entstehen."],[0,1,2],
+"Denke daran, wie sich viel Zucker langfristig auf die Zähne und die Gesundheit des Körpers auswirken kann.",
+"Häufiger Zuckerkonsum kann Karies begünstigen. Wer dauerhaft mehr Energie aufnimmt, als der Körper verbraucht, kann Übergewicht entwickeln. Besonders der häufige Konsum zuckerhaltiger Getränke ist mit einem erhöhten Risiko für Typ-2-Diabetes verbunden. Bei dieser Erkrankung kann der Körper den Blutzucker nicht mehr richtig regulieren.",3);
+
+// RAUM 4: ENERGIE
+
+add(3,"boolean","Auch wenn du schläfst, benötigt dein Körper Energie.",
+["Wahr","Falsch"],0,
+"Überlege, welche Aufgaben dein Körper auch während des Schlafens erfüllen muss.",
+"Auch im Schlaf benötigt dein Körper Energie, zum Beispiel für den Herzschlag, die Atmung und die Aufrechterhaltung der Körpertemperatur. Diese Energie gehört zum Grundumsatz.");
+
+add(3,"boolean","Kinder benötigen Energie zum Wachsen.",
+["Wahr","Falsch"],0,
+"Denke an den Aufbau neuer Körperzellen.",
+"Wachstum benötigt Energie.");
+
+add(3,"single",
+"Welche Tätigkeit benötigt bei vergleichbarer Dauer vermutlich am meisten Energie?",
+["Spazierengehen","Fußballtraining",
+"Volleyball spielen","Brettspiel"],1,
+"Vergleiche die körperliche Anstrengung.",
+"Intensives Fußballtraining verbraucht meist mehr Energie.");
+
+add(3,"boolean","Bewegung erhöht den Energieverbrauch.",
+["Wahr","Falsch"],0,
+"Denke an körperliche Aktivität.",
+"Bei Bewegung benötigt der Körper zusätzliche Energie.");
+
+add(3,"boolean","Auch das Gehirn benötigt Energie.",
+["Wahr","Falsch"],0,
+"Denke an das Arbeiten der Nervenzellen.",
+"Auch das Gehirn benötigt ständig Energie.");
+
+add(3,"multiple","Wofür benötigt der Körper Energie?",
+["Bewegung","Denken","Wachsen","Nur für Sport"],[0,1,2],
+"Auch in Ruhe arbeitet der Körper.",
+"Der Körper benötigt Energie für viele Lebensvorgänge.");
+
+add(3,"single",
+"Warum benötigt dein Körper an manchen Tagen mehr Energie als an anderen?",
+["Weil der Körper an jedem Tag unterschiedlich viele Vitamine benötigt.",
+"Weil der Energiebedarf unter anderem von der körperlichen Aktivität abhängt.",
+"Weil der Körper bei warmem Wetter grundsätzlich mehr Energie benötigt.",
+"Weil der Energiebedarf davon abhängt, wie viel man gegessen hat."],1,
+"Vergleiche einen Tag, an dem du viel Sport treibst, mit einem Tag, an dem du dich kaum bewegst.",
+"Der Energiebedarf ist nicht jeden Tag gleich. Wenn du dich viel bewegst, verbraucht dein Körper normalerweise mehr Energie als an einem Tag mit wenig Bewegung.");
+
+add(3,"boolean","Alle Menschen haben den gleichen Energiebedarf.",
+["Wahr","Falsch"],1,
+"Denke an Alter, Körpergröße und Bewegung.",
+"Der Energiebedarf ist individuell unterschiedlich.");
+
+add(3,"single",
+"Wer benötigt an einem Arbeitstag vermutlich am meisten Energie?",
+["Bauarbeiter bei schwerer körperlicher Arbeit",
+"Verkäuferin an der Kasse",
+"Lehrkraft im Unterricht",
+"Büroangestellter am Schreibtisch"],0,
+"Vergleiche die körperliche Anstrengung.",
+"Schwere körperliche Arbeit erhöht den Energieverbrauch.");
+
+add(3,"boolean","Auch beim Atmen benötigt der Körper Energie.",
+["Wahr","Falsch"],0,
+"Denke an die Atemmuskulatur.",
+"Auch Atmung und andere lebenswichtige Vorgänge benötigen Energie.");
+
+add(3,"single",
+"Welche Tätigkeit verbraucht bei gleicher Dauer vermutlich am wenigsten Energie?",
+["Fußballtraining","Schwimmen","Lesen","Radfahren"],2,
+"Vergleiche Bewegung und Ruhe.",
+"Lesen benötigt normalerweise weniger Energie als die genannten Sportarten.");
+
+add(3,"single",
+"Warum benötigen Muskeln Energie?",
+["Damit sie arbeiten können",
+"Damit sie Vitamine herstellen",
+"Damit sie Wasser ersetzen",
+"Damit sie Zucker speichern müssen"],0,
+"Denke an Muskelbewegungen.",
+"Muskelarbeit benötigt Energie.");
+
+// RAUM 5: GESUNDHEIT UND TRANSFER
+
+add(4,"transfer",
+"Marie trinkt meistens Wasser statt Limonade. Welchen Vorteil hat das?",
+["Sie nimmt meist weniger Zucker auf.",
+"Sie benötigt keine Bewegung mehr.",
+"Sie braucht weniger Schlaf.",
+"Sie muss keine anderen Getränke mehr trinken."],0,
+"Vergleiche den Zuckergehalt.",
+"Wasser enthält keinen Zucker. Limonaden enthalten häufig viel zugesetzten Zucker.",4);
+
+add(4,"transfer",
+"Zwei Joghurts enthalten 8 g beziehungsweise 20 g Zucker pro 100 g. Welcher enthält weniger?",
+["Der mit 20 g","Der mit 8 g"],1,
+"Vergleiche die Zahlen pro 100 g.",
+"8 g sind weniger als 20 g. Für eine umfassende Bewertung sollte man auch weitere Nährwerte vergleichen.",4);
+
+add(4,"transfer",
+"Welche Mahlzeit entspricht eher einer ausgewogenen Ernährung?",
+["Kartoffeln, Gemüse und Fisch",
+"Pommes und Limonade",
+"Schokoriegel und Eistee",
+"Chips und Fruchtsaft"],0,
+"Denke an unterschiedliche Lebensmittelgruppen.",
+"Eine Kombination aus Kartoffeln, Gemüse und Fisch liefert verschiedene Nährstoffe.",4);
+
+add(4,"transfer",
+"Warum ist Wasser nach dem Sport eine gute Wahl?",
+["Es versorgt die Muskeln sofort mit neuer Energie.",
+"Es ersetzt verlorene Flüssigkeit ohne zugesetzten Zucker.",
+"Es gleicht den Verlust aller Mineralstoffe vollständig aus.",
+"Es verhindert, dass der Körper nach dem Sport weiter schwitzt."],1,
+"Überlege, was dein Körper beim Schwitzen verliert und warum du nach dem Sport trinken solltest.",
+"Wasser hilft, Flüssigkeitsverluste auszugleichen.",4);
+
+add(4,"transfer",
+"Auf einer Zutatenliste steht Glukosesirup. Was bedeutet das?",
+["Das Produkt ist zuckerfrei.",
+"Das Produkt enthält Zucker.",
+"Das Produkt enthält keine Kohlenhydrate.",
+"Das Produkt enthält ausschließlich Fruchtzucker."],1,
+"Überlege, was Glukose bedeutet.",
+"Glukosesirup ist eine zuckerhaltige Zutat.",4);
+
+add(4,"transfer",
+"Warum sollte man Süßigkeiten nur in kleinen Mengen essen?",
+["Sie enthalten oft viel Zucker und Energie.",
+"Sie enthalten häufig besonders viele wichtige Vitamine und Mineralstoffe.",
+"Ihr hoher Zuckergehalt sorgt dafür, dass man besonders lange satt bleibt.",
+"Der Körper benötigt den Zucker aus Süßigkeiten, um ausreichend Energie zu bekommen."],0,
+"Überlege, welche Nährstoffe Süßigkeiten liefern und welche Lebensmittel für eine ausgewogene Ernährung wichtiger sind.",
+"Süßigkeiten können Teil einer ausgewogenen Ernährung sein, sollten aber nicht den größten Anteil ausmachen.",4);
+
+add(4,"transfer",
+"Welcher Snack enthält wahrscheinlich besonders viele Ballaststoffe?",
+["Schokoriegel","Apfel und Vollkornbrot",
+"Fruchtgummi","Milchschokolade"],1,
+"Denke an Vollkorn und Obst.",
+"Vollkornbrot und Äpfel enthalten Ballaststoffe.",4);
+
+add(4,"transfer",
+"Warum macht ein Apfel oft länger satt als ein Glas Apfelsaft?",
+["Ein Apfel enthält keinen Zucker.",
+"Apfelsaft enthält kein Wasser.",
+"Ein ganzer Apfel enthält mehr Ballaststoffe.",
+"Apfelsaft enthält grundsätzlich mehr Vitamine."],2,
+"Denke daran, was beim Entsaften verloren geht.",
+"Ganze Äpfel enthalten Ballaststoffe und müssen gekaut werden. Das kann die Sättigung unterstützen.",4);
+
+add(4,"transfer",
+"Lea möchte zwei Getränke hinsichtlich ihres Zuckergehalts vergleichen. Was hilft ihr?",
+["Die Nährwerttabelle","Die Verpackungsfarbe",
+"Das Firmenlogo","Die Werbung"],0,
+"Suche nach einer vergleichbaren Mengenangabe.",
+"Die Nährwerttabelle zeigt den Zuckergehalt beispielsweise pro 100 ml.",4);
+
+add(4,"transfer",
+"Was bekommt der Körper möglicherweise zu wenig, wenn man fast nur Süßigkeiten isst?",
+["Vitamine, Mineralstoffe und Eiweiße",
+"Zucker, Fett und Energie",
+"Kohlenhydrate, Wasser und Zucker",
+"Fett, Zucker und Kohlenhydrate"],0,
+"Überlege, welche wichtigen Stoffe beispielsweise Gemüse, Obst, Milchprodukte und Hülsenfrüchte liefern.",
+"Süßigkeiten liefern häufig viel Zucker und Energie, aber vergleichsweise wenige Vitamine, Mineralstoffe und Eiweiße. Wer sich fast ausschließlich davon ernährt, riskiert eine unzureichende Versorgung mit wichtigen Nährstoffen.",4);
+
+add(4,"transfer",
+"Warum ist regelmäßige Bewegung wichtig?",
+["Sie ersetzt eine ausgewogene Ernährung.",
+"Sie unterstützt Gesundheit und körperliche Leistungsfähigkeit.",
+"Sie macht ausreichendes Trinken unnötig.",
+"Sie verhindert jede Gewichtszunahme."],1,
+"Denke an Muskeln, Kreislauf und Gesundheit.",
+"Regelmäßige Bewegung unterstützt viele Körperfunktionen.",4);
+
+add(4,"transfer",
+"Welche Aussage beschreibt ausgewogene Ernährung am besten?",
+["Man sollte vollständig auf Fett verzichten.",
+"Man sollte ausschließlich Obst essen.",
+"Verschiedene Lebensmittelgruppen und ausreichend Wasser sind wichtig.",
+"Alle Lebensmittel sollten gleich häufig gegessen werden."],2,
+"Denke an die Ernährungspyramide.",
+"Eine ausgewogene Ernährung kombiniert unterschiedliche Lebensmittelgruppen in angemessenen Mengen.",4);
+
+// SPIELENGINE
+
+let selected=[];
+let roomIndex=0;
+let questionIndex=0;
+let score=0;
+let results=[];
+let timerHandle=null;
+let remaining=0;
+let answered=false;
+let roomCodes=[];
+let earnedBadges=[];
+
+const game=document.getElementById("game");
+const progressFill=document.getElementById("progressFill");
+
+/* ABZEICHEN-V19 */
+const badgeDefinitions={
+  perfectRoom:{
+    title:"🥇 Perfekter Raum",
+    description:"Alle sechs Fragen eines Raums richtig beantwortet."
+  },
+  knowledgePro:{
+    title:"🧠 Wissensprofi",
+    description:"Drei Räume ohne Tipp bestanden."
+  },
+  labPro:{
+    title:"⭐ Laborprofi",
+    description:"Alle fünf Räume erfolgreich abgeschlossen."
+  },
+  digestionExpert:{
+    title:"🏆 Verdauungsexperte",
+    description:"Alle fünf Räume mit jeweils sechs richtigen Antworten abgeschlossen."
+  }
+};
+
+function addEarnedBadge(id) {
+  if(Object.prototype.hasOwnProperty.call(badgeDefinitions,id) &&
+     !earnedBadges.includes(id)) {
+    earnedBadges.push(id);
+  }
+}
+
+function syncEarnedBadges() {
+  const completedRooms=new Set(
+    roomCodes.map(code=>rooms.findIndex(room=>room.code===code))
+      .filter(index=>index>=0)
+  );
+
+  let noHintRoomCount=0;
+
+  completedRooms.forEach(index=>{
+    const roomResults=results.filter(result=>result.room===index);
+
+    if(roomResults.length!==6)return;
+
+    if(roomResults.every(result=>result.correct)) {
+      addEarnedBadge("perfectRoom");
+    }
+
+    if(roomResults.every(result=>result.hintUsed===false)) {
+      noHintRoomCount++;
+    }
+  });
+
+  if(noHintRoomCount>=3) {
+    addEarnedBadge("knowledgePro");
+  }
+
+  if(completedRooms.size===5) {
+    addEarnedBadge("labPro");
+
+    const allPerfect=rooms.every((room,index)=>{
+      const roomResults=results.filter(result=>result.room===index);
+      return roomResults.length===6 &&
+        roomResults.every(result=>result.correct);
+    });
+
+    if(allPerfect) {
+      addEarnedBadge("digestionExpert");
+    }
+  }
+}
+
+function renderEarnedBadges() {
+  const earned=[...new Set(earnedBadges)]
+    .filter(id=>Object.prototype.hasOwnProperty.call(badgeDefinitions,id))
+    .map(id=>{
+      const badge=badgeDefinitions[id];
+      return `<div class="achievement-item">
+        <strong>${badge.title}</strong>
+        <div>${badge.description}</div>
+      </div>`;
+    })
+    .join("");
+
+  return earned
+    ?`<section class="achievement-panel">
+        <h3>🏅 Deine erreichten Abzeichen</h3>
+        ${earned}
+      </section>`
+    :"";
+}
+
+/* LERNSTAND-V20 */
+function getFinalAnalysisResults() {
+  const unique=new Map();
+
+  results.forEach((result,index)=>{
+    if(!result || typeof result!=="object")return;
+
+    const key=Number.isInteger(result.room) && Number.isInteger(result.id)
+      ?"room-"+result.room+"-question-"+result.id
+      :"record-"+index;
+
+    unique.set(key,result);
+  });
+
+  return [...unique.values()];
+}
+
+function renderLearningReport() {
+  const finalResults=getFinalAnalysisResults();
+  const answered=finalResults.filter(
+    result=>typeof result.correct==="boolean"
+  );
+  const correct=answered.filter(result=>result.correct).length;
+  const wrong=answered.filter(result=>!result.correct).length;
+  const unclassified=finalResults.length-answered.length;
+  const successRate=Math.round(correct/30*100);
+  const knownTipResults=answered.filter(
+    result=>typeof result.hintUsed==="boolean"
+  );
+  const usedTips=knownTipResults.filter(result=>result.hintUsed).length;
+  const unknownTipCount=answered.length-knownTipResults.length;
+  const validBadgeIds=[...new Set(earnedBadges)].filter(
+    id=>Object.prototype.hasOwnProperty.call(badgeDefinitions,id)
+  );
+
+  const roomCards=rooms.map((room,index)=>{
+    const roomResults=answered.filter(result=>result.room===index);
+    const roomCorrect=roomResults.filter(result=>result.correct).length;
+    const percent=Math.round(roomCorrect/6*100);
+    const knownTips=roomResults.filter(
+      result=>typeof result.hintUsed==="boolean"
+    );
+    const roomTips=knownTips.filter(result=>result.hintUsed).length;
+    const unknownRoomTips=roomResults.length-knownTips.length;
+    const passed=roomResults.length===6 &&
+      roomCorrect>=5 &&
+      Array.isArray(roomCodes) &&
+      roomCodes.includes(room.code);
+    const feedback=percent===100
+      ?"🌟 Hervorragend!"
+      :percent>=80
+        ?"✅ Gut geschafft!"
+        :percent>=60
+          ?"📘 Du bist auf einem guten Weg."
+          :"💡 Hier solltest du noch üben.";
+    const tipLabel=unknownRoomTips
+      ?`${roomTips} erfasst; bei ${unknownRoomTips} ${unknownRoomTips===1?"Antwort":"Antworten"} unbekannt`
+      :String(roomTips);
+
+    return `<article class="learning-room-card">
+      <h4>${room.icon} ${escapeHtml(room.name)}</h4>
+      <p><strong>Richtige Antworten:</strong> ${roomCorrect} von 6</p>
+      <p><strong>Erfolgsquote:</strong> ${percent}%</p>
+      <div class="learning-progress" role="progressbar"
+           aria-label="Erfolgsquote ${escapeHtml(room.name)}"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}">
+        <span style="width:${percent}%"></span>
+      </div>
+      <p><strong>Tipps verwendet:</strong> ${tipLabel}</p>
+      <p class="learning-room-status">
+        ${passed?"🔓 Raum bestanden (mindestens 5 von 6)":"🔒 Nicht als bestanden erfasst"}
+      </p>
+      <p>${feedback}</p>
+      ${roomResults.length!==6
+        ?`<p class="small">${roomResults.length} von 6 Antworten sind in diesem Spielstand erfasst.</p>`
+        :""}
+    </article>`;
+  }).join("");
+
+  const strongTopics=[];
+  const practiceTopics=[];
+
+  rooms.forEach((room,index)=>{
+    const topicResults=answered.filter(result=>result.room===index);
+    if(topicResults.length===0)return;
+
+    const errors=topicResults.filter(result=>!result.correct);
+    const tips=topicResults.filter(result=>result.hintUsed===true);
+    const unknownTipsForTopic=topicResults.filter(
+      result=>typeof result.hintUsed!=="boolean"
+    );
+
+    if(topicResults.length===6 &&
+       errors.length===0 &&
+       tips.length===0 &&
+       unknownTipsForTopic.length===0) {
+      strongTopics.push(room.topic);
+    }
+
+    if(errors.length===0 && tips.length===0)return;
+
+    const focus=new Map();
+    [...errors,...tips].forEach(result=>{
+      const key=Number.isInteger(result.id)?String(result.id):String(focus.size);
+      if(!focus.has(key))focus.set(key,result);
+    });
+
+    const items=[...focus.values()].slice(0,3).map(result=>{
+      const question=questions.find(item=>item.id===result.id);
+      if(!question) {
+        return `<li>${escapeHtml(room.topic)}: Wiederhole die gespeicherten Aufgaben aus diesem Themenbereich.</li>`;
+      }
+
+      const reasons=[];
+      if(!result.correct)reasons.push("Diese Frage war noch nicht richtig.");
+      if(result.hintUsed===true)reasons.push("Hier hast du einen Tipp genutzt.");
+
+      return `<li>
+        <strong>${escapeHtml(question.question)}</strong><br>
+        ${escapeHtml(reasons.join(" "))}<br>
+        <span>Zum Wiederholen: ${escapeHtml(question.explanation)}</span>
+      </li>`;
+    }).join("");
+
+    practiceTopics.push(`<li>
+      <strong>${escapeHtml(room.topic)}</strong>
+      <ul>${items}</ul>
+    </li>`);
+  });
+
+  const strongHtml=strongTopics.length
+    ?`<ul>${strongTopics.map(topic=>`<li>${escapeHtml(topic)} – alle sechs Fragen richtig und ohne Tipp.</li>`).join("")}</ul>`
+    :"<p>In den gespeicherten Antworten ist noch kein Themenbereich mit sechs richtigen Antworten ohne Tipps dabei. Übung hilft dir weiter.</p>";
+  const practiceHtml=practiceTopics.length
+    ?`<ul>${practiceTopics.join("")}</ul>`
+    :"<p>In den gespeicherten Antworten wurden keine Fehler oder verwendeten Tipps gefunden. Weiter so!</p>";
+  const badgeHtml=validBadgeIds.length
+    ?renderEarnedBadges()
+    :`<section class="achievement-panel">
+        <h3>🏅 Deine erreichten Abzeichen</h3>
+        <p>Noch keine Abzeichen freigeschaltet. Sammle sie auf deiner nächsten Mission!</p>
+      </section>`;
+  const tipSummary=unknownTipCount
+    ?`${usedTips} erfasst`
+    :String(usedTips);
+
+  game.innerHTML=`<section class="learning-report">
+    <header>
+      <p>🏁 Mission abgeschlossen</p>
+      <h2>Dein Lernstand</h2>
+      <p>Das hast du in den fünf Themenräumen geschafft.</p>
+    </header>
+
+    <section class="learning-summary" aria-label="Gesamtleistung">
+      <div class="learning-metric">
+        <span class="learning-metric-label">Gesamtpunktzahl</span>
+        <span class="learning-metric-value">${score}</span>
+      </div>
+      <div class="learning-metric">
+        <span class="learning-metric-label">Richtig beantwortet</span>
+        <span class="learning-metric-value">${correct} / 30</span>
+      </div>
+      <div class="learning-metric">
+        <span class="learning-metric-label">Falsch beantwortet</span>
+        <span class="learning-metric-value">${wrong}</span>
+      </div>
+      <div class="learning-metric">
+        <span class="learning-metric-label">Erfolgsquote</span>
+        <span class="learning-metric-value">${successRate}%</span>
+      </div>
+      <div class="learning-metric">
+        <span class="learning-metric-label">Tipps verwendet</span>
+        <span class="learning-metric-value">${tipSummary}</span>
+        ${unknownTipCount
+          ?`<small>Bei ${unknownTipCount} gespeicherten ${unknownTipCount===1?"Antwort fehlt":"Antworten fehlen"} diese Angabe.</small>`
+          :""}
+      </div>
+      <div class="learning-metric">
+        <span class="learning-metric-label">Erreichte Abzeichen</span>
+        <span class="learning-metric-value">${validBadgeIds.length}</span>
+      </div>
+    </section>
+
+    ${unclassified
+      ?`<p class="learning-data-note">${unclassified} gespeicherte Ergebnisse enthalten keine auswertbare Richtig/Falsch-Angabe.</p>`
+      :""}
+
+    <h3>🚪 Deine fünf Themenräume</h3>
+    <section class="learning-room-grid">${roomCards}</section>
+
+    <h3>🧠 Deine persönlichen Lerntipps</h3>
+    <section class="learning-advice-grid">
+      <article class="learning-advice-card">
+        <h4>✅ Das kannst du schon gut</h4>
+        ${strongHtml}
+      </article>
+      <article class="learning-advice-card">
+        <h4>📘 Das solltest du noch üben</h4>
+        ${practiceHtml}
+      </article>
+    </section>
+
+    ${badgeHtml}
+
+    <p class="learning-data-note">
+      Ausgewertet werden nur die gespeicherten Antworten des letzten Raumdurchgangs.
+      Nicht bestandene frühere Durchgänge werden von der App nicht gespeichert und
+      können deshalb nicht in die Auswertung einfließen. Doppelte Fragen werden
+      pro Raum nur einmal gezählt.
+      ${unknownTipCount
+        ?` Bei ${unknownTipCount} ${unknownTipCount===1?"Antwort ist":"Antworten ist"} nicht erfasst, ob ein Tipp genutzt wurde.`
+        :""}
+    </p>
+
+    ${answered.length<30
+      ?`<p class="learning-data-note">${answered.length} von 30 Antworten sind in diesem Spielstand auswertbar.</p>`
+      :""}
+
+    <button type="button" onclick="window.print()">🖨️ Ergebnis drucken</button>
+    <button type="button" class="secondary" onclick="startGame()">🔄 Noch einmal spielen</button>
+  </section>`;
+}
+
+function shuffle(array) {
+  const a=[...array];
+  for(let i=a.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#39;");
+}
+
+function startGame() {
+  earnedBadges=[];
+  selected=[];
+  rooms.forEach((r,index)=>{
+    const available=questions.filter(q=>q.room===index);
+    selected.push(...shuffle(available).slice(0,6));
+  });
+
+  roomIndex=0;
+  questionIndex=0;
+  score=0;
+  results=[];
+  roomCodes=[];
+  showRoom();
+}
+
+function showWelcome() {
+  game.innerHTML=`
+    <div class="room">
+      <h2>🔐 Willkommen im geheimen Verdauungslabor!</h2>
+      <p>Ein Fehler hat fünf Labortüren verriegelt.</p>
+      <p>Nur mit deinem Wissen über Ernährung und Verdauung
+      kannst du die Räume wieder öffnen.</p>
+    </div>
+    <h3>Deine Mission</h3>
+    <ul>
+      <li>5 Räume durchlaufen</li>
+      <li>30 zufällige Fragen lösen</li>
+      <li>Punkte sammeln</li>
+      <li>Bei schwierigen Fragen Tipps nutzen</li>
+      <li>5 Geheimziffern sammeln</li>
+      <li>Deine Stärken und Lernlücken entdecken</li>
+    </ul>
+    <p>Richtige Antworten bringen Punkte.
+    Falsche Antworten kosten Punkte.</p>
+    <button onclick="startGame()">Mission starten</button>
+  `;
+}
+
+function showRoom() {
+  const room=rooms[roomIndex];
+  progressFill.style.width=(questionIndex/30*100)+"%";
+
+  game.innerHTML=`
+    <div class="room room-${roomIndex}">
+      <h2>${room.icon} ${room.name}</h2>
+      <p>Raum ${roomIndex+1} von 5</p>
+      <p>Beantworte sechs Fragen und öffne die nächste Tür.</p>
+    </div>
+    <p><strong>Aktuelle Punkte: ${score}</strong></p>
+    <button onclick="showQuestion()">Raum betreten</button>
+  `;
+}
+
+function currentQuestion() {
+  return selected[questionIndex];
+}
+
+function showQuestion() {
+answered=false;
+hintUsed=false;
+  const q=currentQuestion();
+
+  progressFill.style.width=(questionIndex/30*100)+"%";
+
+  let html=`
+    <div class="room room-${q.room}">
+      <strong>${rooms[q.room].icon} ${rooms[q.room].name}</strong>
+      <p>Frage ${(questionIndex%6)+1}/6</p>
+    </div>
+    <p class="small">
+      Schwierigkeit: ${q.difficulty} |
+      Richtig: +${q.pointsCorrect} |
+      Falsch: ${q.pointsWrong}
+    </p>
+    <h2>${escapeHtml(q.question)}</h2>
+    ${q.type==="multiple"
+      ?'<p class="multiple-answer-notice">☑ Mehrere Antworten sind richtig. Kreuze alle richtigen Antworten an.</p>'
+      :""}
+    <p id="timerDisplay" class="timer"></p>
+    <div id="answers"></div>
+    <button id="submitButton" onclick="submitAnswer()">
+      Antwort prüfen
+    </button>
+    <button id="hintButton" class="secondary" onclick="showHint()">
+      💡 Tipp anzeigen (-5 Punkte)
+    </button>
+    <div id="hintBox"></div>
+  `;
+
+  game.innerHTML=html;
+
+  const box=document.getElementById("answers");
+
+  if(q.type==="single" || q.type==="boolean" ||
+     q.type==="transfer" || q.type==="multiple") {
+
+    const order=shuffle(q.answers.map((a,i)=>({a,i})));
+
+    order.forEach(({a,i})=>{
+      const label=document.createElement("label");
+      label.className="option";
+
+      const input=document.createElement("input");
+      input.type=q.type==="multiple"?"checkbox":"radio";
+      input.name="answer";
+      input.value=i;
+
+      label.append(input,document.createTextNode(a));
+      box.appendChild(label);
+    });
+
+  } else if(q.type==="text") {
+    box.innerHTML='<input id="answerText" placeholder="Deine Antwort">';
+  } else if(q.type==="sequence") {
+    const shuffled=shuffle(q.answers);
+
+    const info=document.createElement("p");
+    info.textContent="Ordne die Begriffe mit den Pfeiltasten.";
+    box.appendChild(info);
+
+    const list=document.createElement("div");
+    list.id="sequenceList";
+
+    shuffled.forEach(item=>{
+      const row=document.createElement("div");
+      row.className="option";
+
+      const text=document.createElement("span");
+      text.textContent=item;
+
+      const up=document.createElement("button");
+      up.textContent="↑";
+      up.className="secondary";
+      up.onclick=()=>{
+        if(row.previousElementSibling)
+          list.insertBefore(row,row.previousElementSibling);
+      };
+
+      const down=document.createElement("button");
+      down.textContent="↓";
+      down.className="secondary";
+      down.onclick=()=>{
+        if(row.nextElementSibling)
+          list.insertBefore(row.nextElementSibling,row);
+      };
+
+      row.append(text,up,down);
+      list.appendChild(row);
+    });
+
+    box.appendChild(list);
+  }
+
+  startTimer(q.timer);
+}
+
+function startTimer(seconds) {
+  clearInterval(timerHandle);
+
+  remaining=seconds||0;
+
+  if(!remaining)return;
+
+  const display=document.getElementById("timerDisplay");
+  display.textContent="⏱ "+remaining+" Sekunden";
+
+  timerHandle=setInterval(()=>{
+    remaining--;
+
+    if(display)
+      display.textContent="⏱ "+remaining+" Sekunden";
+
+    if(remaining<=0) {
+      clearInterval(timerHandle);
+      submitAnswer(true);
+    }
+  },1000);
+}
+
+/* TIPPSYSTEM-V17 */
+let hintUsed=false;
+
+function showHint() {
+    if(answered || hintUsed)return;
+
+    const q=currentQuestion();
+    const box=document.getElementById("hintBox");
+
+    if(!box)return;
+
+    hintUsed=true;
+
+/* SPEICHERUPDATE-V18 */
+try {
+    const key="verdauungslabor_spielstand_v3";
+
+    const data={
+        version:3,
+        selectedIds:selected.map(q=>q.id),
+        roomIndex,
+        questionIndex,
+        score,
+        results,
+        roomCodes,
+        earnedBadges,
+        hintUsed:true,
+        stage:"question",
+        savedAt:new Date().toISOString()
+    };
+
+    localStorage.setItem(key,JSON.stringify(data));
+} catch(e){
+    console.warn("Tippstatus konnte nicht gespeichert werden.",e);
+}
+
+box.innerHTML=
+        '<div class="hint"><strong>Denkhilfe (-5 Punkte):</strong> '+
+        escapeHtml(q.hint)+'</div>';
+
+    const button=document.getElementById("hintButton");
+
+    if(button){
+        button.disabled=true;
+        button.textContent="Tipp verwendet";
+    }
+}
+
+function normalize(text) {
+  return String(text).toLocaleLowerCase("de")
+    .trim()
+    .replace(/\s+/g," ");
+}
+
+function renderAnswerFeedback(result,q) {
+  const resultClass=result.correct?"correct":"incorrect";
+  const resultText=result.correct?"✅ Richtig!":"❌ Nicht ganz richtig.";
+  const pointsValue=Number(result.points);
+  const pointsClass=pointsValue>0?"gain":pointsValue<0?"loss":"none";
+  const pointsText=pointsValue>0
+    ?"+"+pointsValue
+    :pointsValue<0
+      ?"−"+Math.abs(pointsValue)
+      :"0";
+
+  return `
+    <section class="feedback feedback--${resultClass}"
+      role="status" aria-live="polite">
+      <h2 class="feedback-result">${resultText}</h2>
+      <p class="feedback-points feedback-points--${pointsClass}">
+        <strong>${escapeHtml(pointsText)}</strong>
+        <span>Punkte</span>
+      </p>
+      <div class="feedback-question">
+        <h3>Deine Frage:</h3>
+        <p>${escapeHtml(q.question)}</p>
+      </div>
+      <div class="feedback-explanation">
+        <h3>Erklärung</h3>
+        <p>${escapeHtml(q.explanation)}</p>
+      </div>
+    </section>
+    <button class="feedback-next" onclick="nextQuestion()">Weiter →</button>
+  `;
+}
+
+function submitAnswer(timeout=false) {
+  if(answered)return;
+
+  const q=currentQuestion();
+  let correct=false;
+  let hasAnswer=false;
+
+  if(!timeout) {
+    if(["single","boolean","transfer"].includes(q.type)) {
+      const checked=document.querySelector('input[name="answer"]:checked');
+      hasAnswer=!!checked;
+      if(checked)correct=Number(checked.value)===q.correct;
+
+    } else if(q.type==="multiple") {
+      const checked=[...document.querySelectorAll('input[name="answer"]:checked')]
+        .map(x=>Number(x.value)).sort((a,b)=>a-b);
+
+      hasAnswer=checked.length>0;
+
+      correct=JSON.stringify(checked)===
+        JSON.stringify([...q.correct].sort((a,b)=>a-b));
+
+    } else if(q.type==="text") {
+      const value=normalize(document.getElementById("answerText").value);
+      hasAnswer=!!value;
+      correct=q.correct.some(x=>normalize(x)===value);
+
+    } else if(q.type==="sequence") {
+      const rows=[...document.querySelectorAll("#sequenceList .option")];
+      const values=rows.map(row=>row.querySelector("span").textContent);
+      hasAnswer=true;
+      correct=JSON.stringify(values)===JSON.stringify(q.correct);
+    }
+
+    if(!hasAnswer) {
+      alert("Bitte gib zuerst eine Antwort ein.");
+      return;
+    }
+  }
+
+  answered=true;
+  clearInterval(timerHandle);
+
+  const earned=(correct?q.pointsCorrect:q.pointsWrong)-(hintUsed?5:0);
+  score+=earned;
+
+  results.push({
+    id:q.id,
+    room:q.room,
+    topic:q.topic,
+    correct,
+    points:earned,
+    possible:q.pointsCorrect,
+    hintUsed,
+    timeout
+  });
+
+  game.innerHTML=renderAnswerFeedback(
+    results[results.length-1],
+    q
+  );
+}
+
+function nextQuestion() {
+  questionIndex++;
+
+  if(questionIndex%6===0) {
+    const finishedRoom=roomIndex;
+    roomCodes.push(rooms[finishedRoom].code);
+    showRoomComplete();
+  } else {
+    showQuestion();
+  }
+}
+
+function showRoomComplete() {
+  const room=rooms[roomIndex];
+
+  game.innerHTML=`
+    <div class="room room-${roomIndex}">
+      <h2>🔓 Raum geöffnet!</h2>
+      <h3>${room.icon} ${room.name}</h3>
+      <p>Du erhältst eine Geheimziffer:</p>
+      <h1 style="color:white;font-size:60px">${room.code}</h1>
+    </div>
+    <p class="badge">🏅 Raum-Abzeichen freigeschaltet</p>
+    <p>Gesamtpunkte: ${score}</p>
+    <button onclick="continueGame()">Weiter</button>
+  `;
+}
+
+function continueGame() {
+  roomIndex++;
+
+  if(roomIndex>=5) {
+    showFinal();
+  } else {
+    showRoom();
+  }
+}
+
+function showFinal() {
+  progressFill.style.width="100%";
+
+  let html=`
+    <h2>🏆 Mission abgeschlossen!</h2>
+    <p>Du hast alle fünf Räume geöffnet.</p>
+    <h2>Gesamtpunkte: ${score}</h2>
+    <h3>🔐 Geheimcode: ${roomCodes.join("")}</h3>
+    <h3>Deine Lernanalyse</h3>
+  `;
+
+  rooms.forEach((room,index)=>{
+    const data=results.filter(r=>r.room===index);
+    const max=data.reduce((s,r)=>s+r.possible,0);
+    const achieved=data.filter(r=>r.correct)
+      .reduce((s,r)=>s+r.possible,0);
+
+    const percent=max?Math.round(achieved/max*100):0;
+
+    let message=percent>=80?"Sehr sicher":
+      percent>=60?"Gut, weiter üben":
+      "Dieses Thema solltest du wiederholen";
+
+    html+=`
+      <div class="stat">
+        <strong>${room.icon} ${room.name}</strong>
+        <p>${percent}% richtig gewichtete Punkte</p>
+        <div class="statbar">
+          <div class="statfill" style="width:${percent}%"></div>
+        </div>
+        <p>${message}</p>
+      </div>
+    `;
+  });
+
+  const correctCount=results.filter(r=>r.correct).length;
+
+  html+=`
+    <h3>Deine Ergebnisse</h3>
+    <p>Richtige Antworten: ${correctCount} von 30</p>
+    <p>Falsche Antworten: ${30-correctCount}</p>
+    <p>Gesamtpunkte: ${score}</p>
+    <p class="badge">🏅 Ernährungsdetektiv</p>
+    <p class="small">
+      Die Themenanalyse berücksichtigt die Schwierigkeit der Fragen.
+      Minuspunkte sind nur in der Gesamtpunktzahl enthalten.
+    </p>
+    <button onclick="window.print()">🖨️ Ergebnis drucken</button>
+    <button class="secondary" onclick="startGame()">Erneut spielen</button>
+  `;
+
+  game.innerHTML=html;
+}
+
+</script>
+<script>
+(function () {
+    const originalShowRoom = window.showRoom;
+    const originalShowQuestion = window.showQuestion;
+    const originalShowRoomComplete = window.showRoomComplete;
+
+    function updateBackground() {
+        const currentRoom = Math.min(
+            4,
+            Math.floor(Math.min(questionIndex,29) / 6)
+        );
+
+        document.body.style.backgroundImage =
+            'linear-gradient(rgba(8,18,35,.48),rgba(8,18,35,.68)),' +
+            'url("images/raum' + (currentRoom+1) + '.png")';
+    }
+
+    window.showRoom = function () {
+        originalShowRoom();
+        updateBackground();
+    };
+
+    window.showQuestion = function () {
+        originalShowQuestion();
+        updateBackground();
+    };
+
+    window.showRoomComplete = function () {
+        originalShowRoomComplete();
+        updateBackground();
+    };
+})();
+</script>
+<script id="escape-update-v3">
+
+(function(){
+
+"use strict";
+
+const SAVE_KEY="verdauungslabor_spielstand_v3";
+
+let currentStage="welcome";
+
+/* Statusanzeige */
+
+const status=document.createElement("div");
+status.id="spielstatus";
+
+const card=document.querySelector(".card");
+const bar=document.querySelector(".progress");
+
+if(card && bar) {
+    card.insertBefore(status,bar);
+}
+
+function updateStatus(){
+
+    const roomNumber=Math.min(roomIndex+1,5);
+
+    status.innerHTML=`
+      <span>🏆 Punkte:
+        <span class="statuswert">${score}</span>
+      </span>
+      <span>🚪 Raum:
+        <span class="statuswert">${roomNumber}/5</span>
+      </span>
+      <span>⭐ Frage:
+        <span class="statuswert">${Math.min(questionIndex+1,30)}/30</span>
+      </span>
+    `;
+
+    for(let i=0;i<5;i++){
+        document.body.classList.remove("raum-"+i);
+    }
+
+    document.body.classList.add(
+        "raum-"+Math.min(roomIndex,4)
+    );
+}
+
+/* Spielstand speichern */
+
+function saveGame(stage){
+
+    currentStage=stage;
+
+    const data={
+        version:3,
+        selectedIds:selected.map(q=>q.id),
+        roomIndex,
+        questionIndex,
+        score,
+        results,
+        roomCodes,
+        earnedBadges,
+        hintUsed,stage,
+        savedAt:new Date().toISOString()
+    };
+
+    try {
+        localStorage.setItem(
+            SAVE_KEY,
+            JSON.stringify(data)
+        );
+    } catch(e) {
+        console.warn("Speicherung nicht möglich:",e);
+    }
+
+    updateStatus();
+}
+
+/* Vorhandene Spielfunktionen erweitern */
+
+const originalStartGame=window.startGame;
+
+window.startGame=function(){
+
+    originalStartGame();
+
+    saveGame("room");
+};
+
+const originalShowRoom=window.showRoom;
+
+window.showRoom=function(){
+
+    originalShowRoom();
+
+    updateStatus();
+    currentStage="room";
+};
+
+const originalShowQuestion=window.showQuestion;
+
+window.showQuestion=function(){
+
+    originalShowQuestion();
+
+    updateStatus();
+    currentStage="question";
+};
+
+const originalSubmitAnswer=window.submitAnswer;
+
+window.submitAnswer=function(timeout=false){
+
+    const before=results.length;
+
+    originalSubmitAnswer(timeout);
+
+    if(results.length>before){
+        saveGame("feedback");
+    }
+};
+
+const originalNextQuestion=window.nextQuestion;
+
+window.nextQuestion=function(){
+
+    originalNextQuestion();
+
+    if(questionIndex%6===0){
+        saveGame("door");
+    } else {
+        saveGame("question");
+    }
+};
+
+const originalContinueGame=window.continueGame;
+
+window.continueGame=function(){
+
+    originalContinueGame();
+
+    saveGame(roomIndex>=5?"final":"room");
+};
+
+/* Türansicht */
+
+const originalRoomComplete=window.showRoomComplete;
+
+window.showRoomComplete=function(){
+
+    originalRoomComplete();
+
+    const r=rooms[roomIndex];
+
+    const raumErgebnisse=results.filter(
+        x=>x.room===roomIndex
+    );
+
+    const raumPunkte=raumErgebnisse.reduce(
+        (sum,x)=>sum+x.points,0
+    );
+
+    const symbols=["🔑","🫀","🔐","⚡","🏆"];
+
+    game.innerHTML=`
+      <div class="tuer-szene">
+
+        <h2>🔓 Raum erfolgreich geöffnet!</h2>
+
+        <p>${r.icon} ${r.name}</p>
+
+        <div class="tuer tuer-${roomIndex}" id="tuerBild">
+          <div class="tuer-symbol">
+            ${symbols[roomIndex]}
+          </div>
+
+          <div class="tuer-ziffer">
+            ${r.code}
+          </div>
+        </div>
+
+        <h3>Deine Geheimziffer: ${r.code}</h3>
+
+        <p>Punkte in diesem Raum:
+          <strong>${raumPunkte}</strong>
+        </p>
+
+        <p>🏅 Raum-Abzeichen freigeschaltet</p>
+
+        <button id="tuerWeiter">
+          🚪 Nächsten Raum betreten
+        </button>
+
+      </div>
+    `;
+
+    document.getElementById("tuerWeiter")
+      .addEventListener("click",function(){
+
+        document.getElementById("tuerBild")
+          .classList.add("offen");
+
+        setTimeout(()=>{
+            continueGame();
+        },650);
+      });
+
+    updateStatus();
+};
+
+/* Lernanalyse erweitern */
+
+const originalShowFinal=window.showFinal;
+
+window.showFinal=function(){
+
+    originalShowFinal();
+    renderLearningReport();
+
+    saveGame("final");
+};
+
+/* Wiederaufnahme */
+
+function isValidSavedGame(data){
+
+    if(!data ||
+       typeof data!=="object" ||
+       Array.isArray(data) ||
+       data.version!==3 ||
+       !Array.isArray(data.selectedIds) ||
+       data.selectedIds.length!==30 ||
+       new Set(data.selectedIds).size!==30){
+        return false;
+    }
+
+    const restored=data.selectedIds.map(
+        id=>questions.find(question=>question.id===id)
+    );
+
+    if(restored.some((question,index)=>
+       !question || question.room!==Math.floor(index/6))){
+        return false;
+    }
+
+    if(!Number.isInteger(data.roomIndex) ||
+       !Number.isInteger(data.questionIndex) ||
+       typeof data.score!=="number" ||
+       !Number.isFinite(data.score) ||
+       !Array.isArray(data.results) ||
+       !Array.isArray(data.roomCodes) ||
+       !["room","question","feedback","door","final"].includes(data.stage) ||
+       (data.hintUsed!==undefined && typeof data.hintUsed!=="boolean") ||
+       (data.earnedBadges!==undefined &&
+        !Array.isArray(data.earnedBadges))){
+        return false;
+    }
+
+    let expectedResults;
+    let expectedRoomCodes;
+
+    switch(data.stage){
+        case "room":
+            if(data.roomIndex<0 ||
+               data.roomIndex>=rooms.length ||
+               data.questionIndex!==data.roomIndex*6){
+                return false;
+            }
+            expectedResults=data.questionIndex;
+            expectedRoomCodes=data.roomIndex;
+            break;
+
+        case "question":
+            if(data.roomIndex<0 ||
+               data.roomIndex>=rooms.length ||
+               data.questionIndex>=30 ||
+               Math.floor(data.questionIndex/6)!==data.roomIndex){
+                return false;
+            }
+            expectedResults=data.questionIndex;
+            expectedRoomCodes=data.roomIndex;
+            break;
+
+        case "feedback":
+            if(data.roomIndex<0 ||
+               data.roomIndex>=rooms.length ||
+               data.questionIndex>=30 ||
+               Math.floor(data.questionIndex/6)!==data.roomIndex){
+                return false;
+            }
+            expectedResults=data.questionIndex+1;
+            expectedRoomCodes=data.roomIndex;
+            break;
+
+        case "door":
+            if(data.roomIndex<0 ||
+               data.roomIndex>=rooms.length ||
+               data.questionIndex!==(data.roomIndex+1)*6){
+                return false;
+            }
+            expectedResults=data.questionIndex;
+            expectedRoomCodes=data.roomIndex+1;
+            break;
+
+        case "final":
+            if(data.roomIndex!==rooms.length ||
+               data.questionIndex!==30){
+                return false;
+            }
+            expectedResults=30;
+            expectedRoomCodes=rooms.length;
+            break;
+    }
+
+    if(data.results.length!==expectedResults ||
+       data.roomCodes.length!==expectedRoomCodes ||
+       !data.roomCodes.every((code,index)=>code===rooms[index].code)){
+        return false;
+    }
+
+    return data.results.every((result,index)=>{
+        const question=restored[index];
+
+        return result &&
+            typeof result==="object" &&
+            !Array.isArray(result) &&
+            result.id===question.id &&
+            result.room===question.room &&
+            typeof result.correct==="boolean" &&
+            typeof result.points==="number" &&
+            Number.isFinite(result.points) &&
+            typeof result.possible==="number" &&
+            Number.isFinite(result.possible) &&
+            typeof result.hintUsed==="boolean";
+    });
+}
+
+window.isValidSavedGame=isValidSavedGame;
+
+function restoreGame(data){
+
+    if(!isValidSavedGame(data))return false;
+
+    const restored=data.selectedIds.map(
+        id=>questions.find(q=>q.id===id)
+    );
+
+    selected=restored;
+
+    roomIndex=data.roomIndex;
+    questionIndex=data.questionIndex;
+    score=data.score;
+    results=data.results;
+    roomCodes=data.roomCodes;
+    earnedBadges=Array.isArray(data.earnedBadges)
+      ?data.earnedBadges.filter(id=>
+          Object.prototype.hasOwnProperty.call(badgeDefinitions,id)
+        )
+      :[];
+    syncEarnedBadges();
+
+    updateStatus();
+
+    switch(data.stage){
+
+        case "room":
+            showRoom();
+            break;
+
+        case "door":
+            showRoomComplete();
+            break;
+
+        case "feedback":
+
+            const last=results[results.length-1];
+            const q=selected[questionIndex];
+
+            game.innerHTML=renderAnswerFeedback(last,q);
+            break;
+
+        case "final":
+            showFinal();
+            break;
+
+        default:
+showQuestion();
+if(data.hintUsed === true){
+    showHint();
+}
+}
+
+    return true;
+}
+
+window.restoreGame=restoreGame;
+
+updateStatus();
+
+})();
+</script>
+<script id="tuer-update-v4">
+
+(function(){
+
+"use strict";
+
+const PASS_PERCENT=80;
+const SAVE_KEY_V4="verdauungslabor_spielstand_v3";
+
+function saveCurrentState(stage) {
+
+    const data={
+        version:3,
+        selectedIds:selected.map(q=>q.id),
+        roomIndex,
+        questionIndex,
+        score,
+        results,
+        roomCodes,
+        earnedBadges,
+        hintUsed,stage,
+        savedAt:new Date().toISOString()
+    };
+
+    try {
+        localStorage.setItem(
+            SAVE_KEY_V4,
+            JSON.stringify(data)
+        );
+    } catch(e) {
+        console.warn("Speichern fehlgeschlagen:",e);
+    }
+}
+
+function roomImage(index) {
+    return 'images/tuer'+(index+1)+'.png';
+}
+
+function setDoorBackground() {
+
+    const scene=document.querySelector(".tuer-szene");
+
+    if(!scene)return;
+
+    scene.style.backgroundImage=
+        'url("'+roomImage(roomIndex)+'")';
+}
+
+/* Bisherige Abschlussanzeige erweitern */
+
+const previousRoomComplete=window.showRoomComplete;
+
+window.showRoomComplete=function(){
+
+    previousRoomComplete();
+
+    const scene=document.querySelector(".tuer-szene");
+
+    if(scene){
+        scene.classList.add("success");
+        setDoorBackground();
+
+        const note=document.createElement("p");
+
+        note.innerHTML=
+          "<strong>✏️ Schreibe dir diese Geheimziffer auf!</strong>"+
+          "<br>Du benötigst alle fünf Ziffern am Ende des Spiels.";
+
+        const button=scene.querySelector("button");
+
+        if(button){
+            button.parentNode.insertBefore(note,button);
+        }
+    }
+};
+
+/* Raumabschluss nur bei mindestens 80 Prozent */
+
+window.nextQuestion=function(){
+
+    questionIndex++;
+
+    if(questionIndex%6!==0){
+        showQuestion();
+        saveCurrentState("question");
+        return;
+    }
+
+    const lastSix=results.slice(-6);
+
+    const correctCount=lastSix.filter(
+        r=>r.correct
+    ).length;
+
+    const percent=Math.round(correctCount/6*100);
+
+    if(percent>=PASS_PERCENT){
+
+        roomCodes.push(rooms[roomIndex].code);
+        syncEarnedBadges();
+
+        showRoomComplete();
+        saveCurrentState("door");
+
+    } else {
+
+        /* Punkte der Runde rückgängig machen,
+           da der Raum erneut gespielt wird. */
+
+        const roomPoints=lastSix.reduce(
+            (sum,r)=>sum+r.points,0
+        );
+
+        score-=roomPoints;
+
+        results.splice(-6,6);
+        questionIndex-=6;
+
+/* FRAGENWECHSEL-V16 */
+
+const startIndex=roomIndex*6;
+
+const previousQuestions=selected.slice(
+    startIndex,
+    startIndex+6
+);
+
+const previousIds=new Set(
+    previousQuestions.map(q=>q.id)
+);
+
+const availableQuestions=questions.filter(
+    q=>q.room===roomIndex
+);
+
+let newQuestions=availableQuestions.filter(
+    q=>!previousIds.has(q.id)
+);
+
+if(newQuestions.length<6){
+
+    const remaining=availableQuestions.filter(
+        q=>!newQuestions.some(n=>n.id===q.id)
+    );
+
+    newQuestions.push(
+        ...shuffle(remaining).slice(
+            0,
+            6-newQuestions.length
+        )
+    );
+}
+
+newQuestions=shuffle(newQuestions).slice(0,6);
+
+selected.splice(
+    startIndex,
+    6,
+    ...newQuestions
+);
+
+showLockedDoor(correctCount,percent);
+
+        saveCurrentState("room");
+    }
+};
+
+function showLockedDoor(correctCount,percent){
+
+    const room=rooms[roomIndex];
+
+    game.innerHTML=`
+      <div class="tuer-szene locked"
+           style="background-image:url('${roomImage(roomIndex)}')">
+
+        <h2>🔒 Die Tür bleibt verschlossen!</h2>
+
+        <p>${room.icon} ${room.name}</p>
+
+        <h3>${percent}% erreicht</h3>
+
+        <p>
+          ${correctCount} von 6 Fragen richtig
+        </p>
+
+        <p>
+          Benötigt: mindestens ${PASS_PERCENT}%
+        </p>
+
+        <p>
+          Wiederhole den Raum, um die Geheimziffer
+          zu erhalten.
+        </p>
+
+        <button id="retryRoom">
+          🔄 Raum erneut versuchen
+        </button>
+
+      </div>
+    `;
+
+    document.getElementById("retryRoom")
+      .addEventListener("click",function(){
+          showRoom();
+          saveCurrentState("room");
+      });
+}
+
+})();
+</script>
+<script id="escape-finale-v5">
+
+(function(){
+
+"use strict";
+
+/* Neue Startseite */
+
+window.showWelcome=function(){
+
+    const tuerNamen=[
+        "Nahrungskammer",
+        "Verdauungstunnel",
+        "Zuckerfalle",
+        "Energiezentrale",
+        "Gesundheitsprüfung"
+    ];
+
+    const tuerIcons=[
+        "🍎","🫀","🍬","⚡","🥗"
+    ];
+
+    let karten="";
+
+    tuerNamen.forEach((name,index)=>{
+
+        karten+=`
+          <div class="start-tuer">
+
+            <img
+              src="images/tuer${index+1}.png"
+              alt="Tür zum Raum ${name}"
+            >
+
+            <div class="start-tuer-info">
+              <strong>${tuerIcons[index]} Tür ${index+1}</strong>
+              <span>${name}</span>
+            </div>
+
+          </div>
+        `;
+    });
+
+    game.innerHTML=`
+      <div class="start-hero">
+
+        <h2>🔐 Mission Verdauungslabor</h2>
+
+        <p>
+          Fünf verschlossene Türen.<br>
+          Dreißig Herausforderungen.<br>
+          Ein geheimer Ausgang.
+        </p>
+
+      </div>
+
+      <div class="start-tueren">
+        ${karten}
+      </div>
+
+      <div class="missionsbox">
+
+        <h3>🧪 Deine Mission</h3>
+
+        <p>
+          Löse die Aufgaben in allen fünf Räumen.
+        </p>
+
+        <p>
+          Du benötigst mindestens 80 % richtige Antworten,
+          um eine Tür zu öffnen.
+        </p>
+
+        <p>
+          Hinter jeder Tür wartet eine Geheimziffer.
+        </p>
+
+        <p>
+          ✏️ <strong>Schreibe dir alle fünf Ziffern auf!</strong>
+        </p>
+
+        <p>
+          Nur mit dem vollständigen Geheimcode kannst du
+          am Ende aus dem Labor entkommen.
+        </p>
+
+      </div>
+
+      <button class="start-button" id="startMission">
+        🚀 Mission starten
+      </button>
+    `;
+
+    document.getElementById("startMission")
+      .addEventListener("click",function(){
+          startGame();
+      });
+};
+
+/* Bisherige Abschlussauswertung aufbewahren */
+
+const originalFinal=window.showFinal;
+
+let finaleFreigeschaltet=false;
+
+/* Neues Geheimcode-Finale */
+
+window.showFinal=function(){
+
+    if(finaleFreigeschaltet){
+        originalFinal();
+        return;
+    }
+
+    showCodeFinale();
+};
+
+function showCodeFinale(){
+
+    document.body.classList.remove("escape-start","room-entry","room-result");
+    const finaleCode=roomCodes.join("");
+
+    game.innerHTML=`
+      <div class="finale">
+
+        <h2>🔐 Das große Finale</h2>
+
+        <p>
+          Du hast alle fünf Räume geschafft!
+        </p>
+
+        <p>
+          Gib jetzt deinen fünfstelligen Geheimcode ein.
+        </p>
+
+        <form id="codeForm">
+
+          <label for="geheimcode">
+            <strong>Dein fünfstelliger Geheimcode</strong>
+          </label>
+
+          <input
+            id="geheimcode"
+            class="code-input"
+            type="text"
+            inputmode="numeric"
+            maxlength="5"
+            autocomplete="off"
+            pattern="[0-9]{5}"
+            required
+            aria-describedby="codeFeedback"
+          >
+
+          <div
+            id="codeFeedback"
+            class="code-feedback"
+            aria-live="polite"
+          ></div>
+
+          <button type="submit">
+            🔓 Tür öffnen
+          </button>
+
+        </form>
+
+      </div>
+    `;
+
+    document.getElementById("codeForm")
+      .addEventListener("submit",function(event){
+
+        event.preventDefault();
+
+        const eingabe=document
+          .getElementById("geheimcode")
+          .value.trim();
+
+        if(eingabe===finaleCode){
+
+            finaleFreigeschaltet=true;
+            showEscapeSuccess();
+
+        } else {
+
+            document.getElementById("codeFeedback")
+              .textContent=
+              "❌ Der Code ist nicht richtig. Überprüfe deine notierten Ziffern.";
+        }
+      });
+}
+
+function showEscapeSuccess(){
+
+    document.body.classList.remove("escape-start","room-entry","room-result");
+    game.innerHTML=`
+      <div class="finale-erfolg">
+
+        <h2>
+          <span class="finale-trophy" aria-hidden="true">🏆</span>
+          MISSION GESCHAFFT!
+        </h2>
+
+        <p>
+          Du hast das Verdauungslabor erfolgreich gemeistert!
+        </p>
+
+        <p class="finale-ernaehrungsdetektiv">
+          🏅 Du bist ein echter Ernährungsdetektiv!
+        </p>
+
+        <button id="auswertungAnzeigen">
+          📊 Meine Lernstandsauswertung ansehen
+        </button>
+
+      </div>
+    `;
+
+    document.getElementById("auswertungAnzeigen")
+      .addEventListener("click",function(){
+
+          originalFinal();
+
+      });
+}
+
+})();
+</script>
+<script id="startseiten-fix-v6">
+(function () {
+    "use strict";
+
+    const originalWelcome = window.showWelcome;
+
+    window.showWelcome = function () {
+        originalWelcome();
+
+        const status = document.getElementById("spielstatus");
+
+        if (status) {
+            status.style.display = "none";
+        }
+    };
+
+    const originalStart = window.startGame;
+
+    window.startGame = function () {
+        const status = document.getElementById("spielstatus");
+
+        if (status) {
+            status.style.display = "flex";
+        }
+
+        originalStart();
+    };
+
+    // Button zum Aufrufen der Startseite
+    const button = document.createElement("button");
+
+    button.textContent = "🏠 Startseite";
+    button.className = "secondary";
+    button.style.marginBottom = "12px";
+
+    button.addEventListener("click", function () {
+        const savedGame = localStorage.getItem(
+            "verdauungslabor_spielstand_v3"
+        );
+
+        if (savedGame) {
+            if (!confirm(
+                "Zur Startseite wechseln? " +
+                "Dein gespeicherter Spielstand bleibt erhalten."
+            )) {
+                return;
+            }
+        }
+
+        window.showWelcome();
+    });
+
+    const card = document.querySelector(".card");
+
+    if (card) {
+        card.insertBefore(button, card.firstChild);
+    }
+})();
+</script>
+<script id="laborhalle-v9-script">
+
+(function(){
+
+"use strict";
+
+/* Neue Startseite mit einer einzigen Raumgrafik */
+
+window.showWelcome=function(){
+
+    document.body.classList.add("escape-start");
+
+    game.innerHTML=`
+      <section class="laborhalle">
+
+        <h1 class="labor-titel">
+          🔐 Mission Verdauungslabor
+        </h1>
+
+        <p class="labor-untertitel">
+          Fünf verschlossene Türen.
+          Dreißig Herausforderungen.
+          Ein geheimer Ausgang.
+        </p>
+
+        <div class="labor-bildbereich"
+             aria-label="Laborhalle mit fünf verschlossenen Türen">
+        </div>
+
+        <div class="labor-mission">
+
+          <p>
+            🧪 Löse die Aufgaben in allen fünf Räumen.
+          </p>
+
+          <p>
+            🔓 Für jede Tür benötigst du mindestens
+            80 % richtige Antworten.
+          </p>
+
+          <p>
+            ✏️ Schreibe dir die fünf Geheimziffern auf!
+          </p>
+
+        </div>
+
+        <button
+          class="labor-startbutton"
+          id="laborStart"
+          type="button"
+        >
+          🚀 Mission starten
+        </button>
+
+      </section>
+    `;
+
+    document.getElementById("laborStart")
+      .addEventListener("click",function(){
+
+          document.body.classList.remove("escape-start");
+
+          startGame();
+      });
+};
+
+/* Startseitenmodus beim Spielen entfernen */
+
+const originalStart=window.startGame;
+
+window.startGame=function(){
+
+    document.body.classList.remove("escape-start");
+
+    originalStart();
+};
+
+const originalRoom=window.showRoom;
+
+window.showRoom=function(){
+
+    document.body.classList.remove("escape-start");
+
+    originalRoom();
+};
+
+})();
+</script>
+<script id="raumeinstieg-v11-script">
+
+(function(){
+
+"use strict";
+
+/* Vorhandene Raumfunktion sichern */
+
+const previousShowRoom=window.showRoom;
+
+/* Neue Raumansicht */
+
+window.showRoom=function(){
+
+    previousShowRoom();
+
+    document.body.classList.remove("escape-start");
+    document.body.classList.add("room-entry");
+
+    const room=rooms[roomIndex];
+
+    const bild="images/tuer"+(roomIndex+1)+".png";
+
+    game.innerHTML=`
+      <section
+        class="room-entry-scene"
+        style="background-image:url('${bild}')"
+      >
+
+        <div class="room-entry-content">
+
+          <h2>
+            ${room.icon} ${room.name}
+          </h2>
+
+          <p>
+            Raum ${roomIndex+1} von 5
+          </p>
+
+          <p>
+            Hinter dieser Tür warten sechs Herausforderungen.
+          </p>
+
+          <p>
+            🔐 Löse mindestens 80 % richtig,
+            um die Geheimziffer zu erhalten.
+          </p>
+
+          <button
+            class="room-entry-button"
+            id="raumBetreten"
+            type="button"
+          >
+            🚪 Raum betreten
+          </button>
+
+        </div>
+
+      </section>
+    `;
+
+    document.getElementById("raumBetreten")
+      .addEventListener("click",function(){
+
+          document.body.classList.remove("room-entry");
+
+          showQuestion();
+      });
+};
+
+/* Beim Anzeigen einer Frage immer
+   zur normalen Quizansicht wechseln */
+
+const previousShowQuestion=window.showQuestion;
+
+window.showQuestion=function(){
+
+    document.body.classList.remove("room-entry");
+
+    previousShowQuestion();
+};
+
+/* Auch bei Raumabschluss keine Einstiegsansicht */
+
+const previousRoomComplete=window.showRoomComplete;
+
+window.showRoomComplete=function(){
+
+    document.body.classList.remove("room-entry");
+
+    previousRoomComplete();
+
+    const scene=document.querySelector(".tuer-szene");
+
+    if(scene) {
+        scene.insertAdjacentHTML("beforeend",renderEarnedBadges());
+    }
+};
+
+})();
+</script>
+
+<script id="start-v27-script">
+(function(){
+
+"use strict";
+
+const SAVE_KEY="verdauungslabor_spielstand_v3";
+const originalShowWelcome=window.showWelcome;
+
+function readSavedGame(){
+    let raw;
+
+    try {
+        raw=localStorage.getItem(SAVE_KEY);
+    } catch(error) {
+        console.warn("Spielstand konnte nicht gelesen werden.",error);
+        return {exists:false,data:null,invalid:true};
+    }
+
+    if(raw===null) {
+        return {exists:false,data:null,invalid:false};
+    }
+
+    try {
+        const data=JSON.parse(raw);
+        const valid=window.isValidSavedGame(data);
+
+        return {
+            exists:true,
+            data:valid?data:null,
+            invalid:!valid
+        };
+    } catch(error) {
+        console.warn("Spielstand konnte nicht geladen werden.",error);
+        return {exists:true,data:null,invalid:true};
+    }
+}
+
+window.showWelcome=function(){
+    document.body.classList.remove("room-entry");
+    originalShowWelcome();
+
+    const status=document.getElementById("spielstatus");
+    if(status)status.style.display="none";
+
+    const oldStart=document.getElementById("laborStart");
+    if(!oldStart) {
+        console.error("Startbutton der Laborhalle fehlt.");
+        return;
+    }
+
+    const saved=readSavedGame();
+    const actions=document.createElement("div");
+    actions.className="labor-actions";
+
+    if(saved.data) {
+        const resume=document.createElement("button");
+        resume.type="button";
+        resume.id="missionFortsetzen";
+        resume.className="labor-resume-button";
+        resume.textContent="▶ Mission fortsetzen";
+        resume.addEventListener("click",function(){
+            const latest=readSavedGame();
+
+            if(!latest.data) {
+                window.showWelcome();
+                window.alert("Der gespeicherte Spielstand ist nicht mehr verfügbar.");
+                return;
+            }
+
+            document.body.classList.remove("escape-start","room-entry");
+
+            if(status)status.style.display="flex";
+
+            if(!window.restoreGame(latest.data)) {
+                window.showWelcome();
+                window.alert("Der gespeicherte Spielstand konnte nicht fortgesetzt werden.");
+            }
+        });
+        actions.appendChild(resume);
+    } else if(saved.invalid) {
+        const warning=document.createElement("p");
+        warning.className="labor-save-warning";
+        warning.setAttribute("role","status");
+        warning.textContent=
+            "Ein gespeicherter Spielstand ist nicht lesbar. " +
+            "Eine neue Mission startet nur nach Bestätigung.";
+        oldStart.before(warning);
+    }
+
+    const newMission=document.createElement("button");
+    newMission.type="button";
+    newMission.id="laborStart";
+    newMission.className="labor-startbutton";
+    newMission.textContent="🚀 Neue Mission starten";
+    newMission.addEventListener("click",function(){
+        const latest=readSavedGame();
+
+        if(latest.exists && !window.confirm(
+            "Eine neue Mission ersetzt deinen bisherigen Spielstand. " +
+            "Möchtest du fortfahren?"
+        )) {
+            return;
+        }
+
+        if(latest.exists) {
+            localStorage.removeItem(SAVE_KEY);
+        }
+
+        document.body.classList.remove("escape-start","room-entry");
+        window.startGame();
+    });
+
+    actions.appendChild(newMission);
+    oldStart.replaceWith(actions);
+};
+
+window.showWelcome();
+
+})();
+</script>
+
+<script id="room-result-v28-script">
+(function(){
+
+"use strict";
+
+function clearRoomResultView(){
+    document.body.classList.remove("room-result");
+    document.body.style.removeProperty("background-image");
+    document.body.style.removeProperty("background-size");
+    document.body.style.removeProperty("background-position");
+    document.body.style.removeProperty("background-repeat");
+    document.body.style.removeProperty("background-attachment");
+
+    const card=document.querySelector(".card");
+    if(card) {
+        card.classList.remove("room-result-card","room-result-success");
+    }
+}
+
+function decorateRoomResultView(){
+    const scene=document.querySelector(".tuer-szene");
+    const card=document.querySelector(".card");
+    if(!scene || !card)return;
+
+    document.body.classList.remove("escape-start","room-entry");
+    document.body.classList.add("room-result");
+    document.body.style.backgroundImage=
+        'linear-gradient(rgba(8,18,35,.30),rgba(8,18,35,.50)),'+
+        'url("images/tuer'+(roomIndex+1)+'.png")';
+    document.body.style.backgroundSize="cover";
+    document.body.style.backgroundPosition="center";
+    document.body.style.backgroundRepeat="no-repeat";
+    document.body.style.backgroundAttachment="fixed";
+
+    scene.classList.add("room-result-content");
+    scene.style.backgroundImage="none";
+    card.classList.add("room-result-card");
+
+    if(scene.classList.contains("success")) {
+        card.classList.add("room-result-success");
+
+        if(!scene.querySelector(".room-result-code")) {
+            const oldCodeHeading=scene.querySelector("h3");
+
+            if(oldCodeHeading) {
+                const codeField=document.createElement("div");
+                const label=document.createElement("span");
+                const value=document.createElement("strong");
+
+                codeField.className="room-result-code";
+                label.className="room-result-code-label";
+                label.textContent="Deine Geheimziffer";
+                value.className="room-result-code-value";
+                value.textContent=rooms[roomIndex].code;
+                codeField.append(label,value);
+                oldCodeHeading.replaceWith(codeField);
+            }
+        }
+
+        const note=[...scene.querySelectorAll("p")].find(
+            paragraph=>paragraph.textContent.includes(
+                "Schreibe dir diese Geheimziffer auf!"
+            )
+        );
+        if(note) {
+            note.classList.add("room-result-note");
+            note.textContent="✏️ Notiere die Ziffer. Du brauchst alle fünf am Ende.";
+        }
+
+        if(!scene.querySelector(".room-result-percent")) {
+            const roomResults=results.filter(
+                result=>result.room===roomIndex
+            );
+            const correctCount=roomResults.filter(
+                result=>result.correct
+            ).length;
+            const percent=Math.round(correctCount/6*100);
+            const resultLabel=document.createElement("p");
+
+            resultLabel.className="room-result-percent";
+            resultLabel.textContent="🌟 "+percent+"% geschafft";
+
+            const heading=scene.querySelector("h2");
+            if(heading)heading.after(resultLabel);
+        }
+    } else {
+        card.classList.remove("room-result-success");
+    }
+
+    const status=document.getElementById("spielstatus");
+    const roomProgress=status && status.children[2];
+    if(roomProgress) {
+        const number=document.createElement("span");
+        number.className="statuswert";
+        number.textContent=(roomIndex+1)+"/5";
+        roomProgress.replaceChildren(
+            document.createTextNode("🚪 Raum "),
+            number,
+            document.createTextNode(
+                scene.classList.contains("success")
+                    ?" abgeschlossen"
+                    :" – Wiederholung nötig"
+            )
+        );
+    }
+}
+
+window.decorateRoomResultView=decorateRoomResultView;
+
+const originalShowRoomComplete=window.showRoomComplete;
+window.showRoomComplete=function(){
+    originalShowRoomComplete();
+    decorateRoomResultView();
+};
+
+const originalNextQuestion=window.nextQuestion;
+window.nextQuestion=function(){
+    originalNextQuestion();
+
+    if(document.querySelector(".tuer-szene.locked")) {
+        decorateRoomResultView();
+    }
+};
+
+const originalShowRoom=window.showRoom;
+window.showRoom=function(){
+    clearRoomResultView();
+    originalShowRoom();
+};
+
+const originalContinueGame=window.continueGame;
+window.continueGame=function(){
+    clearRoomResultView();
+    originalContinueGame();
+};
+
+const originalShowWelcome=window.showWelcome;
+window.showWelcome=function(){
+    clearRoomResultView();
+    originalShowWelcome();
+};
+
+})();
+</script>
+
+<script id="badge-animation-v30-script">
+(function(){
+
+"use strict";
+
+let earnedBeforeCompletion=null;
+let rewardTimer=null;
+let rewardOverlay=null;
+
+const originalShowRoomComplete=window.showRoomComplete;
+const originalNextQuestion=window.nextQuestion;
+
+function renderRoomCompletion(){
+    originalShowRoomComplete();
+
+    const scene=document.querySelector(".tuer-szene");
+    if(!scene)return;
+
+    const genericNotice=[...scene.querySelectorAll("p")].find(
+        paragraph=>paragraph.textContent.includes(
+            "Raum-Abzeichen freigeschaltet"
+        )
+    );
+    if(genericNotice)genericNotice.remove();
+}
+
+function showBadgeSequence(badgeIds){
+    let index=0;
+    let completed=false;
+    const displayDuration=6000;
+
+    function finish(){
+        if(completed)return;
+        completed=true;
+        window.clearTimeout(rewardTimer);
+        document.body.classList.remove("badge-animation-active");
+        if(rewardOverlay) {
+            rewardOverlay.remove();
+            rewardOverlay=null;
+        }
+        renderRoomCompletion();
+    }
+
+    function showNext(){
+        if(index>=badgeIds.length) {
+            finish();
+            return;
+        }
+
+        const definition=badgeDefinitions[badgeIds[index]];
+        if(!definition) {
+            index++;
+            showNext();
+            return;
+        }
+
+        if(rewardOverlay) {
+            rewardOverlay.remove();
+            rewardOverlay=null;
+        }
+
+        const overlay=document.createElement("section");
+        const content=document.createElement("div");
+        const medal=document.createElement("div");
+        const medalIcon=document.createElement("span");
+        const heading=document.createElement("h2");
+        const name=document.createElement("p");
+        const skip=document.createElement("button");
+
+        overlay.className="badge-reward-overlay";
+        overlay.setAttribute("role","dialog");
+        overlay.setAttribute("aria-modal","true");
+        overlay.setAttribute("aria-labelledby","badgeRewardHeading");
+        content.className="badge-reward-content";
+        medal.className="badge-reward-medal";
+        medalIcon.setAttribute("aria-hidden","true");
+        medalIcon.textContent="🏅";
+        heading.id="badgeRewardHeading";
+        heading.className="badge-reward-heading";
+        heading.textContent="🏆 Abzeichen freigeschaltet!";
+        name.className="badge-reward-name";
+        name.textContent=definition.title;
+        skip.type="button";
+        skip.className="badge-reward-skip";
+        skip.textContent="Animation überspringen";
+        skip.addEventListener("click",finish);
+
+        medal.appendChild(medalIcon);
+        content.append(medal,heading,name,skip);
+        overlay.appendChild(content);
+        document.body.classList.add("badge-animation-active");
+        rewardOverlay=overlay;
+        document.body.appendChild(overlay);
+
+        rewardTimer=window.setTimeout(function(){
+            index++;
+            showNext();
+        },displayDuration);
+    }
+
+    showNext();
+}
+
+window.showRoomComplete=function(){
+    const previousBadges=earnedBeforeCompletion;
+    const newBadges=previousBadges
+        ?[...new Set(earnedBadges.filter(id=>
+            !previousBadges.has(id) &&
+            Object.prototype.hasOwnProperty.call(badgeDefinitions,id)
+        ))]
+        :[];
+
+    if(newBadges.length) {
+        showBadgeSequence(newBadges);
+        return;
+    }
+
+    renderRoomCompletion();
+};
+
+window.nextQuestion=function(){
+    earnedBeforeCompletion=new Set(earnedBadges);
+
+    try {
+        originalNextQuestion();
+    } finally {
+        earnedBeforeCompletion=null;
+    }
+};
+
+})();
+</script>
+
+</body>
+</html>
